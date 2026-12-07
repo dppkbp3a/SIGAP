@@ -40,6 +40,11 @@
                 padding: 0 !important;
                 margin: 0 !important;
             }
+            .print-header-kop {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 20px;
+            }
             .table-container {
                 border: none !important;
                 box-shadow: none !important;
@@ -81,6 +86,9 @@
                 padding: 0 !important;
                 border: none !important;
             }
+        }
+        .print-header-kop {
+            display: none;
         }
     </style>
 </head>
@@ -152,11 +160,19 @@
             <!-- Content Kenaikan Pangkat -->
             <main class="p-6">
 
+                <!-- KOP Surat Khusus Print -->
+                <div class="print-header-kop">
+                    <h3 class="text-sm font-bold uppercase">PEMERINTAH KABUPATEN KUNINGAN</h3>
+                    <h2 class="text-base font-bold uppercase">DINAS PENGENDALIAN PENDUDUK, KELUARGA BERENCANA, PEMBERDAYAAN PEREMPUAN DAN PERLINDUNGAN ANAK</h2>
+                    <p class="text-xs text-gray-600 mt-1">Jadwal Monitoring Kenaikan Pangkat Pegawai</p>
+                    <hr class="border-t border-gray-400 mt-2">
+                </div>
+
                 <!-- Header Actions -->
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 page-header">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 page-header no-print">
                     <div>
                         <h2 class="text-xl font-bold text-gray-800">Jadwal Kenaikan Pangkat (KP)</h2>
-                        <p class="text-sm text-gray-500 no-print">Berdasarkan Peraturan BKN Nomor 4 Tahun 2025, periode kenaikan pangkat PNS menjadi 12 kali dalam setahun.</p>
+                        <p class="text-sm text-gray-500">Berdasarkan Peraturan BKN Nomor 4 Tahun 2025, periode kenaikan pangkat PNS menjadi 12 kali dalam setahun.</p>
                     </div>
                     <div class="flex flex-wrap gap-2 no-print">
                         <!-- Tombol Tambah (Khusus Admin) -->
