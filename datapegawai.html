@@ -14,8 +14,20 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
     
     <style>
+        /* CSS KHUSUS CETAK / PRINT */
         @media print {
-            aside, header, .no-print, #detailModal, #addModal, #editModal, .col-aksi, .print-hidden {
+            /* Sembunyikan semua elemen navigasi, sidebar, header web, tombol, modal, dan search bar */
+            aside, 
+            header, 
+            .no-print, 
+            #detailModal, 
+            #addModal, 
+            #editModal, 
+            .col-aksi, 
+            .print-hidden,
+            .flex > div:first-child,
+            div[class*="flex flex-col md:flex-row md:items-center md:justify-between"],
+            .bg-white.p-4.rounded-xl.shadow-sm.border {
                 display: none !important;
             }
 
@@ -24,6 +36,8 @@
                 color: #000 !important;
                 height: auto !important;
                 overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
 
             .flex, .flex-1, main {
@@ -37,14 +51,17 @@
             .bg-white, .shadow-sm, .border {
                 border: none !important;
                 box-shadow: none !important;
+                background: transparent !important;
             }
 
+            /* Tampilkan judul khusus cetak */
             .print-header {
                 display: block !important;
                 text-align: center;
-                margin-bottom: 20px;
+                margin-bottom: 15px !important;
             }
 
+            /* Format Tabel saat dicetak */
             table {
                 width: 100% !important;
                 border-collapse: collapse !important;
@@ -64,6 +81,7 @@
                 border: 1px solid #cbd5e1 !important;
                 padding: 6px 8px !important;
                 font-size: 11px !important;
+                color: #000 !important;
             }
 
             thead tr {
@@ -74,6 +92,7 @@
             }
         }
 
+        /* Sembunyikan header cetak pada tampilan layar biasa */
         .print-header {
             display: none;
         }
@@ -148,10 +167,11 @@
 
             <!-- Main Content -->
             <main class="p-6">
-                <!-- Header khusus saat hasil cetak -->
+                <!-- Header khusus saat hasil cetak (Hanya muncul saat Print) -->
                 <div class="print-header">
-                    <h1 class="text-xl font-bold uppercase">Daftar Pegawai DPPKBP3A</h1>
-                    <p class="text-sm">Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak</p>
+                    <h3 class="text-base font-bold uppercase">PEMERINTAH KABUPATEN KUNINGAN</h3>
+                    <h2 class="text-lg font-bold uppercase">DAFTAR PEGAWAI DPPKBP3A</h2>
+                    <p class="text-xs">Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak</p>
                     <hr class="my-2 border-black">
                 </div>
 
@@ -577,10 +597,13 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('landscape', 'mm', 'a4');
 
+            doc.setFontSize(12);
+            doc.text("PEMERINTAH KABUPATEN KUNINGAN", 14, 12);
             doc.setFontSize(14);
-            doc.text("DAFTAR PEGAWAI DPPKBP3A KABUPATEN KUNINGAN", 14, 15);
+            doc.text("DAFTAR PEGAWAI DPPKBP3A", 14, 18);
             doc.setFontSize(9);
-            doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')}`, 14, 21);
+            doc.text("Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak", 14, 23);
+            doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')}`, 14, 28);
             
             const tableHeaders = [["No", "Nama Pegawai", "NIP", "Gol/Ruang", "Jabatan", "Unit Kerja"]];
             const tableRows = filteredData.map((item, index) => [
@@ -595,7 +618,7 @@
             doc.autoTable({
                 head: tableHeaders,
                 body: tableRows,
-                startY: 25,
+                startY: 32,
                 styles: { fontSize: 8 },
                 headStyles: { fillColor: [15, 23, 42] }
             });
