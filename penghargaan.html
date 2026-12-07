@@ -13,13 +13,14 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <!-- Style Print CSS khusus (Menyembunyikan sidebar, navbar, tombol, filter & modal saat cetak) -->
+    <!-- Style Print CSS khusus (Menyembunyikan sidebar, top navbar/profil, tombol, filter & modal saat cetak) -->
     <style>
         @media print {
             @page {
                 size: A4 landscape;
                 margin: 10mm;
             }
+            /* Menyembunyikan sidebar, top navbar, profil kanan atas, dan elemen UI non-tabel */
             aside, header, footer, .no-print, .stat-cards, .filter-bar, .page-header, .admin-only-col, #addModal, #editModal, div[class*="mb-6"], div[class*="grid"], form {
                 display: none !important;
             }
@@ -423,7 +424,7 @@
             { no: 17, nama: "ERO JUHARA, S.AP.", mk: 2008, p10: 2018, p20: 2028, p30: 2038, u10: 2017, u20: 2027, u30: 2037 },
             { no: 18, nama: "DENI WAHYUDI PRIADI, SKM., M.A.P..", mk: 2005, p10: 2015, p20: 2025, p30: 2035, u10: 2014, u20: 2024, u30: 2034 },
             { no: 19, nama: "YOYOM SITI MARIAM, S.IP.", mk: 2010, p10: 2020, p20: 2030, p30: 2040, u10: 2019, u20: 2029, u30: 2039 },
-            { no: 20, nama: "NOPA PUJIHASTUTI, SE., M.A.P.", mk: 2006, p10: 2016, p20: 2026, p30: 2036, u10: 2015, u20: 2025, u30: 2035 },
+            { no: 20, nama: "NOPA PUJIHASTUTI, SE., M.A.P", mk: 2006, p10: 2016, p20: 2026, p30: 2036, u10: 2015, u20: 2025, u30: 2035 },
             { no: 21, nama: "ETI SUARTI, SE., M.Si.", mk: 2008, p10: 2018, p20: 2028, p30: 2038, u10: 2017, u20: 2027, u30: 2037 },
             { no: 22, nama: "Dra. NARUL HAYATI", mk: 1995, p10: 2005, p20: 2015, p30: 2025, u10: 2004, u20: 2014, u30: 2024 },
             { no: 23, nama: "NUNUNG NURZAENAH, SE.", mk: 2000, p10: 2010, p20: 2020, p30: 2030, u10: 2009, u20: 2019, u30: 2029 },
@@ -763,7 +764,6 @@
         }
 
         searchInput.addEventListener('input', filterData);
-        categoryFilter.category?.addEventListener('change', filterData);
         categoryFilter.addEventListener('change', filterData);
 
         document.addEventListener('DOMContentLoaded', () => renderPenghargaan(dataPenghargaan));
