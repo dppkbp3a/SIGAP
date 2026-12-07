@@ -43,6 +43,12 @@
             table {
                 width: 100% !important;
                 border-collapse: collapse !important;
+                page-break-inside: auto !important;
+            }
+
+            tr {
+                page-break-inside: avoid !important;
+                page-break-after: auto !important;
             }
 
             th, td {
@@ -52,11 +58,7 @@
             }
 
             thead {
-                display: table-header-group;
-            }
-
-            tr {
-                page-break-inside: avoid;
+                display: table-header-group !important;
             }
 
             thead tr {
@@ -162,7 +164,7 @@
                 </div>
 
                 <!-- Header Actions & Tombol Ekspor -->
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 no-print">
                     <div>
                         <h2 class="text-xl font-bold text-gray-800">Daftar Urut Kepangkatan Pegawai</h2>
                         <p class="text-sm text-gray-500">Master data urutan hierarki Aparatur Sipil Negara di lingkungan DPPKBP3A.</p>
@@ -185,7 +187,7 @@
                 </div>
 
                 <!-- Highlight Stat Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6 stat-cards">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6 stat-cards no-print">
                     <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                         <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Total Pegawai DUK</p>
                         <h3 class="text-2xl font-bold text-slate-800 mt-1" id="statTotal">0</h3>
@@ -382,7 +384,7 @@
             if(elAvatar) elAvatar.innerText = "P";
         }
 
-        // Data DUK Pegawai lengkap 93 data dari Excel Master DUK DPPKBP3A[cite: 22]
+        // Data DUK Pegawai lengkap 93 data dari Excel Master DUK DPPKBP3A
         let dataDUK = JSON.parse(localStorage.getItem('dukPegawaiList')) || [
             { no: 1, nip: "19700810 199002 1 001", nama: "H. APIP ROPI'I, Ners, S.Sos, S.KM, MMKes.", pangkat: "Pembina Tk.I", gol: "IV/b", tmt_pangkat: "2026-03-01", jabatan: "Kepala Dinas", mk: "36,06 th", pendidikan: "Magister Kesehatan (S.2)", usia: "56" },
             { no: 2, nip: "19720301 200604 1 011", nama: "dr. EDDY SYARIEF, MM., MM.RS.", pangkat: "Pembina Tk.I", gol: "IV/b", tmt_pangkat: "2024-02-01", jabatan: "Sekretaris Dinas", mk: "20,04 Th", pendidikan: "Magister Manajemen Sumber Daya Manusia (S.2)", usia: "54" },
@@ -713,15 +715,13 @@
             XLSX.writeFile(workbook, "Daftar_Urut_Kepangkatan_DPPKBP3A.xlsx");
         }
 
-        // Export PDF menggunakan jsPDF & AutoTable
+        // Export PDF menggunakan jsPDF & AutoTable (Hanya Judul dan Tabel, multi-halaman aktif)
         function exportToPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('landscape', 'mm', 'a4');
 
             doc.setFontSize(14);
             doc.text("DAFTAR URUT KEPANGKATAN (DUK) DPPKBP3A", 14, 15);
-            doc.setFontSize(9);
-            doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')}`, 14, 21);
             
             const tableHeaders = [["NO", "NAMA & NIP PEGAWAI", "GOL/RUANG", "TMT PANGKAT", "JABATAN", "MASA KERJA", "PENDIDIKAN", "USIA"]];
             const tableRows = currentFilteredData.map((item, index) => [
@@ -738,9 +738,10 @@
             doc.autoTable({
                 head: tableHeaders,
                 body: tableRows,
-                startY: 25,
+                startY: 20,
                 styles: { fontSize: 8 },
-                headStyles: { fillColor: [15, 23, 42] }
+                headStyles: { fillColor: [15, 23, 42] },
+                showHead: 'everyPage'
             });
 
             doc.save("Daftar_Urut_Kepangkatan_DPPKBP3A.pdf");
