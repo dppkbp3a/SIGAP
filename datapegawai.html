@@ -8,6 +8,11 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- Library untuk Export PDF & Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
     <style>
         @media print {
             aside, header, .no-print, #detailModal, #addModal, #editModal, .col-aksi, .print-hidden {
@@ -73,6 +78,7 @@
             display: none;
         }
     </style>
+</head>
 <body class="bg-gray-100 font-sans">
 
     <div class="flex h-screen overflow-hidden">
@@ -361,7 +367,7 @@
             {"no": 17, "nip": "19720210 200801 1 004", "nama": "ERO JUHARA, S.AP.", "golru": "III/d", "jabatan": "Kepala UPTD", "unit": "UPTD Pengendalian Penduduk Cidahu"},
             {"no": 18, "nip": "19811025 200501 1 006", "nama": "DENI WAHYUDI PRIADI, SKM., M.A.P..", "golru": "III/d", "jabatan": "Kepala UPTD", "unit": "UPTD Pengendalian Penduduk Cibingbin"},
             {"no": 19, "nip": "19780516 201001 2 001", "nama": "YOYOM SITI MARIAM, S.IP.", "golru": "III/d", "jabatan": "Kepala UPTD", "unit": "UPTD Pengendalian Penduduk Kuningan"},
-            {"no": 20, "nip": "19811110 200604 2 007", "nama": "NOPA PUJIHASTUTI, SE., M.A.P.", "golru": "III/d", "jabatan": "Kepala Sub Bagian Umum dan Kepegawaian", "unit": "Sub Bagian Umum dan Kepegawaian - Sekretariat"}
+            {"no": 20, "nip": "19811110 200604 2 007", "nama": "NOPA PUJIHASTUTI, SE., M.A.P", "golru": "III/d", "jabatan": "Kepala Sub Bagian Umum dan Kepegawaian", "unit": "Sub Bagian Umum dan Kepegawaian - Sekretariat"}
         ];
 
         let dataPegawai = JSON.parse(localStorage.getItem('sigap_pegawai_list')) || defaultPegawai;
@@ -566,15 +572,13 @@
             }
         }
 
-        // Export PDF
+        // Export PDF (Hanya Judul dan Tabel, tanpa tambahan tanggal/waktu cetak)
         function exportToPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('landscape', 'mm', 'a4');
 
             doc.setFontSize(14);
             doc.text("DAFTAR PEGAWAI DPPKBP3A KABUPATEN KUNINGAN", 14, 15);
-            doc.setFontSize(9);
-            doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')}`, 14, 21);
             
             const tableHeaders = [["No", "Nama Pegawai", "NIP", "Gol/Ruang", "Jabatan", "Unit Kerja"]];
             const tableRows = filteredData.map((item, index) => [
@@ -589,9 +593,10 @@
             doc.autoTable({
                 head: tableHeaders,
                 body: tableRows,
-                startY: 25,
+                startY: 20,
                 styles: { fontSize: 8 },
-                headStyles: { fillColor: [15, 23, 42] }
+                headStyles: { fillColor: [15, 23, 42] },
+                showHead: 'everyPage'
             });
 
             doc.save("Data_Pegawai_DPPKBP3A.pdf");
