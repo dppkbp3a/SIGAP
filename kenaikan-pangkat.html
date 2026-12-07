@@ -20,7 +20,8 @@
                 size: A4 landscape;
                 margin: 10mm;
             }
-            aside, header, footer, .no-print, .stat-cards, .filter-bar, .page-header, .admin-only-col, .col-aksi, #addModal, #editModal {
+            /* Sembunyikan semua elemen navigasi, sidebar, header, tombol, filter, dll */
+            aside, header, footer, .no-print, .stat-cards, .filter-bar, .page-header, .admin-only-col, .col-aksi, #addModal, #editModal, div[class*="mb-6"], div[class*="grid"], form {
                 display: none !important;
             }
             body, html {
@@ -43,7 +44,7 @@
             .print-header-kop {
                 display: block !important;
                 text-align: center;
-                margin-bottom: 20px;
+                margin-bottom: 15px;
             }
             .table-container {
                 border: none !important;
@@ -51,6 +52,7 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 width: 100% !important;
+                display: block !important;
             }
             table {
                 width: 100% !important;
