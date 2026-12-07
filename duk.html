@@ -16,7 +16,22 @@
     <!-- Style Khusus Cetak / Print -->
     <style>
         @media print {
-            aside, header, .no-print, #editModal, #addModal, .col-aksi {
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+
+            /* Sembunyikan elemen navigasi, sidebar, header web, tombol, modal, filter, dan statistik */
+            aside, 
+            header, 
+            .no-print, 
+            #editModal, 
+            #addModal, 
+            .col-aksi, 
+            .stat-cards,
+            .filter-container,
+            .flex > div:first-child,
+            div[class*="flex flex-col md:flex-row md:items-center md:justify-between"] {
                 display: none !important;
             }
 
@@ -25,6 +40,8 @@
                 color: #000 !important;
                 height: auto !important;
                 overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
 
             .flex, .flex-1, main {
@@ -38,6 +55,7 @@
             .bg-white, .shadow-sm, .border {
                 border: none !important;
                 box-shadow: none !important;
+                background: transparent !important;
             }
 
             table {
@@ -55,6 +73,7 @@
                 border: 1px solid #cbd5e1 !important;
                 padding: 6px 8px !important;
                 font-size: 11px !important;
+                color: #000 !important;
             }
 
             thead {
@@ -71,7 +90,7 @@
             .print-header {
                 display: block !important;
                 text-align: center;
-                margin-bottom: 20px;
+                margin-bottom: 15px !important;
             }
         }
 
@@ -158,8 +177,9 @@
             <main class="p-4 md:p-6">
                 <!-- Header khusus saat hasil cetak -->
                 <div class="print-header">
-                    <h1 class="text-xl font-bold uppercase">Daftar Urut Kepangkatan (DUK) DPPKBP3A</h1>
-                    <p class="text-sm">Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak</p>
+                    <h3 class="text-base font-bold uppercase">PEMERINTAH KABUPATEN KUNINGAN</h3>
+                    <h2 class="text-lg font-bold uppercase">DAFTAR URUT KEPANGKATAN (DUK) DPPKBP3A</h2>
+                    <p class="text-xs">Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak</p>
                     <hr class="my-2 border-black">
                 </div>
 
@@ -720,8 +740,13 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('landscape', 'mm', 'a4');
 
+            doc.setFontSize(12);
+            doc.text("PEMERINTAH KABUPATEN KUNINGAN", 14, 12);
             doc.setFontSize(14);
-            doc.text("DAFTAR URUT KEPANGKATAN (DUK) DPPKBP3A", 14, 15);
+            doc.text("DAFTAR URUT KEPANGKATAN (DUK) DPPKBP3A", 14, 18);
+            doc.setFontSize(9);
+            doc.text("Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak", 14, 23);
+            doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')}`, 14, 28);
             
             const tableHeaders = [["NO", "NAMA & NIP PEGAWAI", "GOL/RUANG", "TMT PANGKAT", "JABATAN", "MASA KERJA", "PENDIDIKAN", "USIA"]];
             const tableRows = currentFilteredData.map((item, index) => [
@@ -738,7 +763,7 @@
             doc.autoTable({
                 head: tableHeaders,
                 body: tableRows,
-                startY: 20,
+                startY: 32,
                 styles: { fontSize: 8 },
                 headStyles: { fillColor: [15, 23, 42] },
                 showHead: 'everyPage'
