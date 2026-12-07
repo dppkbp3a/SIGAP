@@ -30,6 +30,8 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 overflow: visible !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             .flex, .flex-1, main {
                 display: block !important;
@@ -55,7 +57,10 @@
                 padding: 6px 8px !important;
                 font-size: 8pt !important;
                 color: #000 !important;
+                background-color: #ffffff !important;
                 vertical-align: middle !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             thead {
                 display: table-header-group;
@@ -68,6 +73,13 @@
             }
             tr {
                 page-break-inside: avoid;
+                background-color: #ffffff !important;
+            }
+            td span {
+                background-color: transparent !important;
+                color: #000 !important;
+                padding: 0 !important;
+                border: none !important;
             }
         }
     </style>
@@ -144,7 +156,7 @@
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 page-header">
                     <div>
                         <h2 class="text-xl font-bold text-gray-800">Jadwal Kenaikan Pangkat (KP)</h2>
-                        <p class="text-sm text-gray-500">Berdasarkan Peraturan BKN Nomor 4 Tahun 2025, periode kenaikan pangkat PNS menjadi 12 kali dalam setahun.</p>
+                        <p class="text-sm text-gray-500 no-print">Berdasarkan Peraturan BKN Nomor 4 Tahun 2025, periode kenaikan pangkat PNS menjadi 12 kali dalam setahun.</p>
                     </div>
                     <div class="flex flex-wrap gap-2 no-print">
                         <!-- Tombol Tambah (Khusus Admin) -->
