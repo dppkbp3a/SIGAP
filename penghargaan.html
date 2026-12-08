@@ -20,8 +20,8 @@
                 size: A4 landscape;
                 margin: 10mm;
             }
-            /* Menyembunyikan sidebar, top navbar, profil kanan atas, dan elemen UI non-tabel */
-            aside, header, footer, .no-print, .stat-cards, .filter-bar, .page-header, .admin-only-col, #addModal, #editModal, div[class*="mb-6"], div[class*="grid"], form {
+            /* Menyembunyikan sidebar, top navbar profil, tombol, dan elemen UI non-tabel */
+            aside, #topNavbarHeader, footer, .no-print, .stat-cards, .filter-bar, .page-header, .admin-only-col, #addModal, #editModal, div[class*="mb-6"], div[class*="grid"], form {
                 display: none !important;
             }
             body, html {
@@ -144,8 +144,8 @@
         <!-- Main Content Area -->
         <div class="flex-1 flex flex-col overflow-y-auto">
             
-            <!-- Top Navbar -->
-            <header class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10 sticky top-0 no-print">
+            <!-- Top Navbar (Diberi id="topNavbarHeader" agar hilang total saat print) -->
+            <header id="topNavbarHeader" class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10 sticky top-0">
                 <div class="flex items-center gap-4">
                     <span class="font-semibold text-gray-700">Monitoring Penghargaan Satyalancana Karya Satya</span>
                 </div>
