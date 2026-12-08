@@ -19,7 +19,8 @@
                 size: A4 landscape;
                 margin: 10mm;
             }
-            aside, header, footer, .no-print, .stat-cards, .filter-bar, .page-header {
+            /* Sembunyikan elemen navigasi, header profil, filter, tombol, dan card statistik saat diprint */
+            aside, #topNavbarHeader, footer, .no-print, .stat-cards, .filter-bar, .page-header, .admin-only-col, #addModal, #editModal, div[class*="mb-6"], div[class*="grid"], form {
                 display: none !important;
             }
             body, html {
@@ -29,6 +30,8 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 overflow: visible !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             .flex, .flex-1, main {
                 display: block !important;
@@ -37,12 +40,18 @@
                 padding: 0 !important;
                 margin: 0 !important;
             }
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 15px;
+            }
             .table-container {
                 border: none !important;
                 box-shadow: none !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 width: 100% !important;
+                display: block !important;
             }
             table {
                 width: 100% !important;
@@ -54,7 +63,10 @@
                 padding: 6px 8px !important;
                 font-size: 8pt !important;
                 color: #000 !important;
+                background-color: #ffffff !important;
                 vertical-align: middle !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             thead {
                 display: table-header-group;
@@ -67,7 +79,17 @@
             }
             tr {
                 page-break-inside: avoid;
+                background-color: #ffffff !important;
             }
+            td span {
+                background-color: transparent !important;
+                color: #000 !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+        }
+        .print-header {
+            display: none;
         }
     </style>
 </head>
@@ -76,7 +98,7 @@
     <div class="flex h-screen overflow-hidden">
         
         <!-- Sidebar Navigation -->
-        <aside class="w-64 bg-slate-900 text-slate-300 hidden md:flex flex-col justify-between no-print">
+        <aside class="w-64 bg-slate-900 text-slate-300 hidden md:flex flex-col justify-between shrink-0 no-print">
             <div>
                 <!-- Brand -->
                 <div class="h-16 flex items-center px-6 bg-slate-950 text-white font-bold text-lg gap-3">
@@ -123,7 +145,7 @@
         <div class="flex-1 flex flex-col overflow-y-auto">
             
             <!-- Top Navbar -->
-            <header class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10 no-print">
+            <header id="topNavbarHeader" class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10 sticky top-0">
                 <div class="flex items-center gap-4">
                     <span class="font-semibold text-gray-700">Laporan Rekapitulasi Kepegawaian</span>
                 </div>
@@ -144,7 +166,7 @@
             <!-- Main Laporan Content -->
             <main class="p-6">
                 <!-- Action & Filter Bar -->
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 no-print">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 page-header no-print">
                     <div>
                         <h2 class="text-xl font-bold text-gray-800">Rekapitulasi Kenaikan Pangkat & Penghargaan</h2>
                         <p class="text-sm text-gray-500">Ringkasan berkas pengajuan kenaikan pangkat dan usulan Tanda Kehormatan Satyalancana Karya Satya.</p>
@@ -156,18 +178,21 @@
                         </select>
 
                         <!-- Tombol Tambah Laporan (Khusus Admin) -->
-                        <button onclick="openAddModal()" class="khusus-admin bg-blue-600 text-white px-3 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 shadow-sm flex items-center gap-2 transition">
+                        <button onclick="openAddModal()" class="khusus-admin bg-blue-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 shadow-sm flex items-center gap-2 transition">
                             <i class="fa-solid fa-plus"></i> Tambah Laporan
                         </button>
                         
-                        <button onclick="window.print()" class="bg-slate-800 text-white px-3 py-2 rounded-lg font-medium text-sm hover:bg-slate-900 shadow-sm flex items-center gap-2 transition">
-                            <i class="fa-solid fa-print"></i> Cetak
+                        <!-- Tombol Export Excel -->
+                        <button onclick="exportExcel()" class="bg-emerald-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-emerald-700 shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-file-excel"></i> Excel
                         </button>
-                        <button onclick="exportPDF()" class="bg-red-600 text-white px-3 py-2 rounded-lg font-medium text-sm hover:bg-red-700 shadow-sm flex items-center gap-2 transition">
+                        <!-- Tombol Cetak PDF -->
+                        <button onclick="exportPDF()" class="bg-red-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-red-700 shadow-sm flex items-center gap-2 transition">
                             <i class="fa-solid fa-file-pdf"></i> Cetak PDF
                         </button>
-                        <button onclick="exportExcel()" class="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium text-sm hover:bg-emerald-700 shadow-sm flex items-center gap-2 transition">
-                            <i class="fa-solid fa-file-excel"></i> Excel
+                        <!-- Tombol Cetak Browser / Print -->
+                        <button onclick="window.print()" class="bg-white text-gray-700 border border-gray-300 px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-gray-50 shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-print text-blue-600"></i> Cetak
                         </button>
                     </div>
                 </div>
@@ -175,14 +200,14 @@
                 <!-- Area yang akan dicetak/di-export -->
                 <div id="printableArea" class="bg-gray-100 md:bg-transparent p-0">
                     <!-- Kop Surat Laporan -->
-                    <div class="hidden print:block text-center border-b-2 border-black pb-4 mb-6">
-                        <h3 class="text-base font-bold uppercase">Pemerintah Kabupaten Kuningan</h3>
-                        <h2 class="text-lg font-extrabold uppercase">Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak (DPPKBP3A)</h2>
-                        <p class="text-xs">Jalan R.E. Martadinata-Ancaran Telp. (0232)871444 Kuningan</p>
+                    <div class="print-header text-center border-b-2 border-black pb-4 mb-6">
+                        <h3 class="text-sm font-bold uppercase">Pemerintah Kabupaten Kuningan</h3>
+                        <h2 class="text-base font-bold uppercase">Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak (DPPKBP3A)</h2>
+                        <p class="text-xs text-gray-600 mt-1">Laporan Rekapitulasi Kenaikan Pangkat & Penghargaan Kepegawaian</p>
                     </div>
 
                     <!-- Ringkasan Stat Cards -->
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 stat-cards">
                         <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                             <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Usulan Pangkat (KP)</p>
                             <h3 class="text-2xl font-bold text-blue-700 mt-1" id="totalKP">0</h3>
@@ -202,7 +227,7 @@
                     </div>
 
                     <!-- SECTION 1: Rekapitulasi Kenaikan Pangkat -->
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8 table-container">
                         <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
                             <h3 class="font-bold text-sm uppercase tracking-wide flex items-center gap-2">
                                 <i class="fa-solid fa-arrow-up-right-dots text-blue-400"></i> Rekapitulasi Kenaikan Pangkat (KP)
@@ -231,7 +256,7 @@
                     </div>
 
                     <!-- SECTION 2: Rekapitulasi Penghargaan -->
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8 table-container">
                         <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
                             <h3 class="font-bold text-sm uppercase tracking-wide flex items-center gap-2">
                                 <i class="fa-solid fa-award text-amber-400"></i> Rekapitulasi Usulan Tanda Kehormatan / Penghargaan
@@ -260,7 +285,7 @@
                     </div>
 
                     <!-- Tanda Tangan Cetak Laporan -->
-                    <div class="flex justify-end mt-12 mb-8">
+                    <div class="flex justify-end mt-12 mb-8 no-print">
                         <div class="text-center w-64">
                             <p class="text-xs">Kuningan,</p>
                             <p class="text-xs font-bold mt-1">Kepala DPPKBP3A Kabupaten Kuningan</p>
@@ -731,7 +756,7 @@
                 filename:     `Laporan-Rekapitulasi-DPPKBP3A-${tahun}.pdf`,
                 image:        { type: 'jpeg', quality: 0.98 },
                 html2canvas:  { scale: 2, useCORS: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
             };
             
             html2pdf().from(element).set(options).save();
