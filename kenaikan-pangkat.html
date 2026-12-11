@@ -8,6 +8,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- Library Export Excel & PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -309,7 +312,12 @@
                                 </tr>
                             </thead>
                             <tbody id="kpTableBody" class="divide-y divide-gray-200 text-sm text-gray-700">
-                                <!-- Data dimasukkan oleh JavaScript -->
+                                <tr>
+                                    <td colspan="8" class="text-center py-8 text-gray-400">
+                                        <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i>
+                                        Memuat data Kenaikan Pangkat dari Supabase...
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -377,7 +385,7 @@
                 <h3 class="font-bold text-lg text-gray-800">Edit Data Kenaikan Pangkat</h3>
                 <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            <input type="hidden" id="editIndexTarget">
+            <input type="hidden" id="editIdTarget">
             <form id="formEditKp" onsubmit="saveEditKp(event)" class="space-y-3 text-sm">
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Nama Pegawai & Gelar</label>
@@ -429,6 +437,11 @@
     </div>
 
     <script>
+        // Konfigurasi Supabase Project Kamu
+        const SUPABASE_URL = "https://mabpbqwlcsvznnxlpsmg.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYnBicXdsY3N2em5ueGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzUzNzMsImV4cCI6MjExMjU1MTM3M30.guwu-vfbRrcmwcAS2W68uGI4bhnccsrL2mepCgywrP8";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         // Cek Role Login di localStorage
         let currentUserRole = localStorage.getItem("userRole") || 'pegawai';
         const storedName = localStorage.getItem("user_nama");
@@ -449,105 +462,144 @@
         }
 
         const defaultPegawaiList = [
-            { nama: "H. APIP ROPI'I, Ners, S.Sos, S.KM, MMKes.", nip: "19700810 199002 1 001", gol: "IV/b", jabatan: "Kepala Dinas", unit: "Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak", kpTerakhir: "01 Feb 2026", kpBerikutnya: "01 Feb 2030", status: "Belum Waktunya" },
-            { nama: "dr. EDDY SYARIEF, MM., MM.RS.", nip: "19720301 200604 1 011", gol: "IV/b", jabatan: "Sekretaris Dinas", unit: "Sekretariat", kpTerakhir: "01 Apr 2026", kpBerikutnya: "01 Apr 2030", status: "Belum Waktunya" },
-            { nama: "ANWAR NASIHIN, S.Kom., M.Si.", nip: "19791029 200501 1 003", gol: "IV/a", jabatan: "Kepala Bidang Keluarga Sejahtera", unit: "Bidang Keluarga Sejahtera", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "ANTON SUPRAPTO, S.Kep.Ners., M.K.M.", nip: "19810602 200801 1 006", gol: "IV/a", jabatan: "Kepala Bidang Pengendalian Penduduk", unit: "Bidang Pengendalian Penduduk", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "H. NOVI PRIHAWAN, A.KS.", nip: "19741110 200801 1 018", gol: "III/d", jabatan: "Kepala Bidang Keluarga Berencana", unit: "Bidang Keluarga Berencana", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "IJAH HODIJAH, SE.", nip: "19760504 199901 2 001", gol: "III/d", jabatan: "Kepala Bidang Pemberdayaan Perempuan dan Perlindungan Anak", unit: "Bidang Pemberdayaan Perempuan dan Perlindungan Anak", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "Drs. NANANG JUHANA", nip: "19680823 199312 1 001", gol: "IV/a", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Garawangi", kpTerakhir: "01 Des 2025", kpBerikutnya: "01 Des 2029", status: "Belum Waktunya" },
-            { nama: "KOMARUDIN, SKM., MMKes.", nip: "19680911 199003 1 006", gol: "IV/a", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Jalaksana", kpTerakhir: "01 Mar 2026", kpBerikutnya: "01 Mar 2030", status: "Belum Waktunya" },
-            { nama: "EUIS KOMARIAH, S.Pd., M.M.", nip: "19780416 200901 2 003", gol: "IV/a", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Luragung", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "YAYAT SUDRAJAT, S.Pd.", nip: "19690215 199003 1 003", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Ciawigebang", kpTerakhir: "01 Mar 2026", kpBerikutnya: "01 Mar 2030", status: "Belum Waktunya" },
-            { nama: "INDRIASARI, S.Kep., Ners.", nip: "19780627 200604 2 017", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Kadugede", kpTerakhir: "01 Apr 2026", kpBerikutnya: "01 Apr 2030", status: "Belum Waktunya" },
-            { nama: "DIDIN AWALUDIN, S.Pd.", nip: "19770205 200801 1 007", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Cilimus", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "DINI NOVIANTI RATNA JUWITA, SE.", nip: "19811104 200801 2 009", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Lebakwangi", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "SAID, SH.", nip: "19730203 201001 1 001", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Mandirancan", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "dr. ADHIANI KOESMAN", nip: "19880718 201411 2 001", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Perlindungan Perempuan dan Anak", kpTerakhir: "01 Nov 2026", kpBerikutnya: "01 Nov 2030", status: "Belum Waktunya" },
-            { nama: "ERO JUHARA, S.AP.", nip: "19720210 200801 1 004", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Cidahu", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "DENI WAHYUDI PRIADI, SKM., M.A.P.", nip: "19811025 200501 1 006", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Cibingbin", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "YOYOM SITI MARIAM, S.IP.", nip: "19780516 201001 2 001", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Kuningan", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "NOPA PUJIHASTUTI, SE., M.A.P.", nip: "19811110 200604 2 007", gol: "III/d", jabatan: "Kepala Sub Bagian Umum dan Kepegawaian", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Apr 2026", kpBerikutnya: "01 Apr 2030", status: "Belum Waktunya" },
-            { nama: "ETI SUARTI, SE., M.Si.", nip: "19730619 200801 2 006", gol: "IV/a", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Jalaksana", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "Dra. NARUL HAYATI", nip: "19700127 199503 2 002", gol: "III/d", jabatan: "Kepala UPTD Pengendalian Penduduk Cigugur", unit: "UPTD Pengendalian Penduduk Cigugur", kpTerakhir: "01 Mar 2023", kpBerikutnya: "01 Mar 2027", status: "Belum Waktunya" },
-            { nama: "NUNUNG NURZAENAH, SE.", nip: "19710831 200003 2 003", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Kuningan", kpTerakhir: "01 Mar 2024", kpBerikutnya: "01 Mar 2028", status: "Belum Waktunya" },
-            { nama: "DIKDIK MEDIAGUSDIANA, SE.", nip: "19760823 200801 1 004", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Mandirancan", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "SRI YATI, SE.", nip: "19831209 200901 2 002", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Ciawigebang", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "HENDRA SUHENDRA, S.Sos.", nip: "19821211 201101 1 001", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Cibingbin", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "JAJANG JARKASIH, S.AP.", nip: "19750716 200801 1 005", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Cidahu", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "EUIS NURMALA, SE.", nip: "19750409 200801 2 007", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Sub Bagian Tata Usaha UPTD Perlindungan Perempuan dan Anak", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "UDIN MAHRUDIN, S.Sos.", nip: "19720720 200701 1 013", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Luragung", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "NINA NURAFNI, S.Pd.", nip: "19830620 200901 2 006", gol: "III/d", jabatan: "Kepala UPTD Pengendalian Penduduk Ciwaru", unit: "UPTD Pengendalian Penduduk Ciwaru", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "ELIS KARMANAH, S.Pd.", nip: "19800802 200901 2 002", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Darma", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "YENI MULYATI, SE.", nip: "19741228 200701 2 009", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Garawangi", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "MAS'UD, SE.", nip: "19740823 201001 1 001", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Lebakwangi", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "MAMAN SULAEMAN, S.IP., M.A.P.", nip: "19760404 200701 1 013", gol: "III/d", jabatan: "Kepala UPTD Pengendalian Penduduk Kramatmulya", unit: "UPTD Pengendalian Penduduk Kramatmulya", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "NANAN HERDIAMAN, S.IP.", nip: "19830213 200901 1 001", gol: "III/d", jabatan: "Kepala UPTD Pengendalian Penduduk Ciniru", unit: "UPTD Pengendalian Penduduk Ciniru", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "RADIMAN, S.IP.", nip: "19721204 200003 1 004", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Cilimus", kpTerakhir: "01 Mar 2024", kpBerikutnya: "01 Mar 2028", status: "Belum Waktunya" },
-            { nama: "TATI HERNAWATI, S.IP.", nip: "19851205 201001 2 001", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Kadugede", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "Drs. WAWAN IKHWANUDIN", nip: "19690228 199503 1 001", gol: "IV/a", jabatan: "Perencana Ahli Muda", unit: "Sekretariat", kpTerakhir: "01 Mar 2025", kpBerikutnya: "01 Mar 2029", status: "Belum Waktunya" },
-            { nama: "UDI RUDI, S.Pd., MM.", nip: "19700706 200501 1 011", gol: "IV/a", jabatan: "Penelaah Teknis Kebijakan", unit: "Bidang Keluarga Berencana", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "GINA MERANI SARIFIANTI, S.Sos.", nip: "19810216 200501 2 011", gol: "III/d", jabatan: "Analis Kebijakan Ahli Muda", unit: "Bidang Pemberdayaan Perempuan dan Perlindungan Anak", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "KUSTINI, SE., MM.", nip: "19700101 200701 2 030", gol: "III/d", jabatan: "Analis Keuangan Pusat dan Daerah Ahli Muda", unit: "Sekretariat", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "H. RAHMAN, S.Sos.", nip: "19710720 200604 1 008", gol: "III/d", jabatan: "Pengolah Data dan Informasi", unit: "Sekretariat", kpTerakhir: "01 Apr 2026", kpBerikutnya: "01 Apr 2030", status: "Belum Waktunya" },
-            { nama: "LINA HERLINA, SE.", nip: "19810715 200901 2 008", gol: "III/d", jabatan: "Penelaah Teknis Kebijakan", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2025", kpBerikutnya: "01 Jan 2029", status: "Belum Waktunya" },
-            { nama: "ENOK SUNDARSIH, SE.", nip: "19710515 200701 2 013", gol: "III/c", jabatan: "Penelaah Teknis Kebijakan", unit: "Sekretariat", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "IDA SUCIATI, S.IP.", nip: "19770920 201001 2 003", gol: "III/b", jabatan: "Penelaah Teknis Kebijakan", unit: "Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "UCI SANUSI, S.IP.", nip: "19750128 200701 1 001", gol: "III/b", jabatan: "Penelaah Teknis Kebijakan", unit: "Bidang Keluarga Berencana", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "AYU SEKARDINI, S.KM.", nip: "19920524 202203 2 007", gol: "III/b", jabatan: "Penelaah Teknis Kebijakan", unit: "Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "TIA NURWULAN, S.E.", nip: "19941116 202521 2 005", gol: "IX", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "DEDE ALIMUDINSYAH, S.IP.", nip: "19790507 201001 1 003", gol: "III/a", jabatan: "Pengolah Data dan Informasi", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "YANI SUPRIYANI", nip: "19810427 200701 2 006", gol: "III/a", jabatan: "Pengadministrasi Perkantoran", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2023", kpBerikutnya: "01 Jan 2027", status: "Belum Waktunya" },
-            { nama: "KOMARUDIN, SE.", nip: "19881005 202321 1 029", gol: "IX", jabatan: "Ahli Pertama Perencana", unit: "Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "TOTO SUGIANTO, S.IP.", nip: "19730109 201409 1 001", gol: "III/a", jabatan: "Pengadministrasi Perkantoran", unit: "Sekretariat", kpTerakhir: "01 Sep 2026", kpBerikutnya: "01 Sep 2030", status: "Belum Waktunya" },
-            { nama: "AENI NURAENI", nip: "19710713 200801 2 002", gol: "II/d", jabatan: "Pengadministrasi Perkantoran", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2024", kpBerikutnya: "01 Jan 2028", status: "Belum Waktunya" },
-            { nama: "HERY HERYANTO", nip: "19691127 200906 1 003", gol: "II/d", jabatan: "Pranata Komputer Terampil", unit: "Sekretariat", kpTerakhir: "01 Jun 2025", kpBerikutnya: "01 Jun 2029", status: "Belum Waktunya" },
-            { nama: "INDRA HARTONO", nip: "19921028 202521 1 011", gol: "V", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "MELY MELIAWATI", nip: "19810503 202521 2 004", gol: "V", jabatan: "Pengadministrasi Perkantoran", unit: "Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "SULAEMAN", nip: "19910915 202521 1 095", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "UPTD Pengendalian Penduduk Ciawigebang", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "SARYOMAN", nip: "19870606 202521 1 132", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "DANI KURNIAWAN", nip: "19940720 202521 1 078", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "INDRA CAHYA, S.Pd.", nip: "19930228 202521 1 087", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Cibingbin", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "SISKA ANJAR LESTARY, S.KM.", nip: "19950217 202521 2 066", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "OBY RIZKI BASKARA, S.E.", nip: "19941014 202521 1 051", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Lebakwangi", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "DIANA SRI WAHYUNI, S.Ak.", nip: "19970307 202521 2 076", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Lebakwangi", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "NISA NADILA FAJARINI, S.H.", nip: "19970506 202521 2 057", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "SAPTINAH, S.Pd.", nip: "19740707 202521 2 039", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "INDAH WULANSARI PURNAMANINGRUM, S.Pd.", nip: "19820507 202521 2 051", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "FENY SUKMA ASIH, S.P.", nip: "19820917 202521 2 042", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "DICKA FAHRUL ILMI", nip: "19851219 202521 1 060", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "GIAN NURADITIYA, S.Pd.", nip: "19921016 202521 1 076", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Luragung", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "DEDE SOPIYAN, SE.", nip: "19960404 202521 1 073", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "RENANDRA ADLICA JUHITMAH, S.P.", nip: "19931217 202521 1 080", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Mandirancan", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "TETEN NUGRAHA", nip: "19900523 202521 1 079", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "MOCHAMAD RIDZAL FEBRYANA", nip: "19940209 202521 1 064", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "IRMA SRIYANI, S.KM.", nip: "19930930 202521 2 050", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "HELLI SUSANTI, S.I.Kom.", nip: "19830215 202521 2 056", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "UPTD Pengendalian Penduduk Garawangi", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "AGUS SUSANTO, S.Ak.", nip: "19930816 202521 1 087", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "MELA AMELIAWATI, S. Pd.", nip: "19860320 202521 2 049", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "DESI INDRIANI", nip: "19881222 202521 2 059", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Cidahu", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "TAUFIK RACHMANDANI, S.AP.", nip: "19900328 202521 1 066", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "RIZTNYA PAQUEENA ANANDYA, S.H.", nip: "19951128 202521 2 073", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "TIKA APRILIYANI, S.Pd.", nip: "19950415 202521 2 110", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Mandirancan", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "YANTHI YULIANTHI", nip: "19820726 202521 2 033", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "UPTD Pengendalian Penduduk Jalaksana", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "DIDIN ROSIDIN, S.IP.", nip: "19860825 202521 1 066", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Mandirancan", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "ANGGI TRIANSYAH, S.E.", nip: "19910304 202521 1 095", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "YAN ROBIANSYAH", nip: "19870601 202521 1 096", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "ARIS SUHERMAN", nip: "19850414 202521 1 095", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "RICKY MAHARDIKA, S.E.", nip: "19900918 202521 1 065", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "E. SITI NURLAELA", nip: "19850113 202521 2 040", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "UPTD Pengendalian Penduduk Ciawigebang", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "DWIKA BANON, S.Pd.", nip: "19870812 202521 1 136", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "TITO RAHAYU BACHTIAR, S.Kom.", nip: "19930811 202521 1 077", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "EKA GULIT TANGGUNG SUTARNO", nip: "19891226 202521 1 068", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Luragung", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "RIZKI ALY SANTOSA", nip: "20020919 202521 1 008", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" },
-            { nama: "INDRA SURYA MANGGALA", nip: "19870511 202521 1 088", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kpTerakhir: "01 Jan 2026", kpBerikutnya: "01 Jan 2030", status: "Belum Waktunya" }
+            { no: 1, nama: "H. APIP ROPI'I, Ners, S.Sos, S.KM, MMKes.", nip: "19700810 199002 1 001", gol: "IV/b", jabatan: "Kepala Dinas", unit: "Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak", kp_terakhir: "01 Feb 2026", kp_berikutnya: "01 Feb 2030", status: "Belum Waktunya" },
+            { no: 2, nama: "dr. EDDY SYARIEF, MM., MM.RS.", nip: "19720301 200604 1 011", gol: "IV/b", jabatan: "Sekretaris Dinas", unit: "Sekretariat", kp_terakhir: "01 Apr 2026", kp_berikutnya: "01 Apr 2030", status: "Belum Waktunya" },
+            { no: 3, nama: "ANWAR NASIHIN, S.Kom., M.Si.", nip: "19791029 200501 1 003", gol: "IV/a", jabatan: "Kepala Bidang Keluarga Sejahtera", unit: "Bidang Keluarga Sejahtera", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 4, nama: "ANTON SUPRAPTO, S.Kep.Ners. ,M.K.M.", nip: "19810602 200801 1 006", gol: "IV/a", jabatan: "Kepala Bidang Pengendalian Penduduk", unit: "Bidang Pengendalian Penduduk", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 5, nama: "H. NOVI PRIHAWAN, A.KS.", nip: "19741110 200801 1 018", gol: "III/d", jabatan: "Kepala Bidang Keluarga Berencana", unit: "Bidang Keluarga Berencana", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 6, nama: "IJAH HODIJAH, SE.", nip: "19760504 199901 2 001", gol: "III/d", jabatan: "Kepala Bidang Pemberdayaan Perempuan dan Perlindungan Anak", unit: "Bidang Pemberdayaan Perempuan dan Perlindungan Anak", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 7, nama: "Drs. NANANG JUHANA", nip: "19680823 199312 1 001", gol: "IV/a", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Garawangi", kp_terakhir: "01 Des 2025", kp_berikutnya: "01 Des 2029", status: "Belum Waktunya" },
+            { no: 8, nama: "KOMARUDIN, SKM., MMKes.", nip: "19680911 199003 1 006", gol: "IV/a", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Jalaksana", kp_terakhir: "01 Mar 2026", kp_berikutnya: "01 Mar 2030", status: "Belum Waktunya" },
+            { no: 9, nama: "EUIS KOMARIAH, S.Pd., M.M.", nip: "19780416 200901 2 003", gol: "IV/a", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Luragung", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 10, nama: "YAYAT SUDRAJAT, S.Pd.", nip: "19690215 199003 1 003", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Ciawigebang", kp_terakhir: "01 Mar 2026", kp_berikutnya: "01 Mar 2030", status: "Belum Waktunya" },
+            { no: 11, nama: "INDRIASARI, S.Kep., Ners.", nip: "19780627 200604 2 017", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Kadugede", kp_terakhir: "01 Apr 2026", kp_berikutnya: "01 Apr 2030", status: "Belum Waktunya" },
+            { no: 12, nama: "DIDIN AWALUDIN, S.Pd..", nip: "19770205 200801 1 007", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Cilimus", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 13, nama: "DINI NOVIANTI RATNA JUWITA, SE.", nip: "19811104 200801 2 009", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Lebakwangi", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 14, nama: "SITI NURJANAH, SE.", nip: "19780502 200801 2 009", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Darma", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 15, nama: "SAID, SH.", nip: "19730203 201001 1 001", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Mandirancan", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 16, nama: "dr. ADHIANI KOESMAN", nip: "19880718 201411 2 001", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Perlindungan Perempuan dan Anak", kp_terakhir: "01 Nov 2026", kp_berikutnya: "01 Nov 2030", status: "Belum Waktunya" },
+            { no: 17, nama: "ERO JUHARA, S.AP.", nip: "19720210 200801 1 004", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Cidahu", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 18, nama: "DENI WAHYUDI PRIADI, SKM., M.A.P..", nip: "19811025 200501 1 006", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Cibingbin", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 19, nama: "YOYOM SITI MARIAM, S.IP.", nip: "19780516 201001 2 001", gol: "III/d", jabatan: "Kepala UPTD", unit: "UPTD Pengendalian Penduduk Kuningan", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 20, nama: "NOPA PUJIHASTUTI, SE., M.A.P", nip: "19811110 200604 2 007", gol: "III/d", jabatan: "Kepala Sub Bagian Umum dan Kepegawaian", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Apr 2026", kp_berikutnya: "01 Apr 2030", status: "Belum Waktunya" },
+            { no: 21, nama: "ETI SUARTI, SE., M.Si.", nip: "19730619 200801 2 006", gol: "IV/a", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Jalaksana", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 22, nama: "Dra. NARUL HAYATI", nip: "19700127 199503 2 002", gol: "III/d", jabatan: "Kepala UPTD Pengendalian Penduduk Cigugur", unit: "UPTD Pengendalian Penduduk Cigugur", kp_terakhir: "01 Mar 2023", kp_berikutnya: "01 Mar 2027", status: "Belum Waktunya" },
+            { no: 23, nama: "NUNUNG NURZAENAH, SE.", nip: "19710831 200003 2 003", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Kuningan", kp_terakhir: "01 Mar 2024", kp_berikutnya: "01 Mar 2028", status: "Belum Waktunya" },
+            { no: 24, nama: "DIKDIK MEDIAGUSDIANA, SE..", nip: "19760823 200801 1 004", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Mandirancan", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 25, nama: "SRI YATI, SE.", nip: "19831209 200901 2 002", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Ciawigebang", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 26, nama: "HENDRA SUHENDRA, S.Sos.", nip: "19821211 201101 1 001", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Cibingbin", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 27, nama: "JAJANG JARKASIH, S.AP.", nip: "19750716 200801 1 005", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Cidahu", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 28, nama: "EUIS NURMALA, SE.", nip: "19750409 200801 2 007", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Sub Bagian Tata Usaha UPTD Perlindungan Perempuan dan Anak", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 29, nama: "UDIN MAHRUDIN, S.Sos.", nip: "19720720 200701 1 013", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Luragung", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 30, nama: "NINA NURAFNI, S.Pd.", nip: "19830620 200901 2 006", gol: "III/d", jabatan: "Kepala UPTD Pengendalian Penduduk Ciwaru", unit: "UPTD Pengendalian Penduduk Ciwaru", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 31, nama: "ELIS KARMANAH, S.Pd.", nip: "19800802 200901 2 002", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Darma", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 32, nama: "YENI MULYATI, SE.", nip: "19741228 200701 2 009", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Garawangi", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 33, nama: "MAS`UD, SE.", nip: "19740823 201001 1 001", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Lebakwangi", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 34, nama: "MAMAN SULAEMAN, S.IP., M.A.P..", nip: "19760404 200701 1 013", gol: "III/d", jabatan: "Kepala UPTD Pengendalian Penduduk Kramatmulya", unit: "UPTD Pengendalian Penduduk Kramatmulya", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 35, nama: "NANAN HERDIAMAN, S.IP.", nip: "19830213 200901 1 001", gol: "III/d", jabatan: "Kepala UPTD Pengendalian Penduduk Ciniru", unit: "UPTD Pengendalian Penduduk Ciniru", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 36, nama: "RADIMAN, S.IP.", nip: "19721204 200003 1 004", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Cilimus", kp_terakhir: "01 Mar 2024", kp_berikutnya: "01 Mar 2028", status: "Belum Waktunya" },
+            { no: 37, nama: "TATI HERNAWATI, S.IP.", nip: "19851205 201001 2 001", gol: "III/d", jabatan: "Kepala Sub Bagian Tata Usaha", unit: "Subag TU UPTD Pengendalian Penduduk Kadugede", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 38, nama: "Drs. WAWAN IKHWANUDIN", nip: "19690228 199503 1 001", gol: "IV/a", jabatan: "Perencana Ahli Muda", unit: "Sekretariat", kp_terakhir: "01 Mar 2025", kp_berikutnya: "01 Mar 2029", status: "Belum Waktunya" },
+            { no: 39, nama: "UDI RUDI, S.Pd.,MM.", nip: "19700706 200501 1 011", gol: "IV/a", jabatan: "Penelaah Teknis Kebijakan", unit: "Bidang Keluarga Berencana", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 40, nama: "GINA MERANI SARIFIANTI, S.Sos.", nip: "19810216 200501 2 011", gol: "III/d", jabatan: "Analis Kebijakan Ahli Muda", unit: "Bidang Pemberdayaan Perempuan dan Perlindungan Anak", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 41, nama: "KUSTINI, SE., MM.", nip: "19700101 200701 2 030", gol: "III/d", jabatan: "Analis Keuangan Pusat dan Daerah Ahli Muda", unit: "Sekretariat", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 42, nama: "H. RAHMAN, S.Sos.", nip: "19710720 200604 1 008", gol: "III/d", jabatan: "Pengolah Data dan Informasi", unit: "Sekretariat", kp_terakhir: "01 Apr 2026", kp_berikutnya: "01 Apr 2030", status: "Belum Waktunya" },
+            { no: 43, nama: "LINA HERLINA, SE.", nip: "19810715 200901 2 008", gol: "III/d", jabatan: "Penelaah Teknis Kebijakan", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2025", kp_berikutnya: "01 Jan 2029", status: "Belum Waktunya" },
+            { no: 44, nama: "ENOK SUNDARSIH, SE.", nip: "19710515 200701 2 013", gol: "III/c", jabatan: "Penelaah Teknis Kebijakan", unit: "Sekretariat", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 45, nama: "IDA SUCIATI, S.IP.", nip: "19770920 201001 2 003", gol: "III/b", jabatan: "Penelaah Teknis Kebijakan", unit: "Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 46, nama: "UCI SANUSI, S.IP.", nip: "19750128 200701 1 001", gol: "III/b", jabatan: "Penelaah Teknis Kebijakan", unit: "Bidang Keluarga Berencana", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 47, nama: "AYU SEKARDINI, S.KM.", nip: "19920524 202203 2 007", gol: "III/b", jabatan: "Penelaah Teknis Kebijakan", unit: "Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 48, nama: "TIA NURWULAN, S.E.", nip: "19941116 202521 2 005", gol: "IX", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 49, nama: "DEDE ALIMUDINSYAH, S.IP.", nip: "19790507 201001 1 003", gol: "III/a", jabatan: "Pengolah Data dan Informasi", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 50, nama: "YANI SUPRIYANI", nip: "19810427 200701 2 006", gol: "III/a", jabatan: "Pengadministrasi Perkantoran", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2023", kp_berikutnya: "01 Jan 2027", status: "Belum Waktunya" },
+            { no: 51, nama: "KOMARUDIN, SE.", nip: "19881005 202321 1 029", gol: "IX", jabatan: "Ahli Pertama - Perencana", unit: "Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 52, nama: "TOTO SUGIANTO, S.IP.", nip: "19730109 201409 1 001", gol: "III/a", jabatan: "Pengadministrasi Perkantoran", unit: "Sekretariat", kp_terakhir: "01 Sep 2026", kp_berikutnya: "01 Sep 2030", status: "Belum Waktunya" },
+            { no: 53, nama: "AENI NURAENI", nip: "19710713 200801 2 002", gol: "II/d", jabatan: "Pengadministrasi Perkantoran", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2024", kp_berikutnya: "01 Jan 2028", status: "Belum Waktunya" },
+            { no: 54, nama: "HERY HERYANTO", nip: "19691127 200906 1 003", gol: "II/d", jabatan: "Pranata Komputer Terampil", unit: "Sekretariat", kp_terakhir: "01 Jun 2025", kp_berikutnya: "01 Jun 2029", status: "Belum Waktunya" },
+            { no: 55, nama: "INDRA HARTONO", nip: "19921028 202521 1 011", gol: "V", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 56, nama: "MELY MELIAWATI", nip: "19810503 202521 2 004", gol: "V", jabatan: "Pengadministrasi Perkantoran", unit: "Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 57, nama: "SULAEMAN", nip: "19910915 202521 1 095", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "UPTD Pengendalian Penduduk Ciawigebang", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 58, nama: "SARYOMAN", nip: "19870606 202521 1 132", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 59, nama: "DANI KURNIAWAN", nip: "19940720 202521 1 078", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 60, nama: "INDRA CAHYA, S.Pd..", nip: "19930228 202521 1 087", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Cibingbin", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 61, nama: "SISKA ANJAR LESTARY, S.KM.", nip: "19950217 202521 2 066", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 62, nama: "OBY RIZKI BASKARA, S.E.", nip: "19941014 202521 1 051", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Lebakwangi", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 63, nama: "DIANA SRI WAHYUNI, S.Ak.", nip: "19970307 202521 2 076", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Lebakwangi", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 64, nama: "NISA NADILA FAJARINI, S.H..", nip: "19970506 202521 2 057", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 65, nama: "SAPTINAH, S.Pd..", nip: "19740707 202521 2 039", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 66, nama: "INDAH WULANSARI PURNAMANINGRUM, S.Pd.", nip: "19820507 202521 2 051", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 67, nama: "FENY SUKMA ASIH, S.P..", nip: "19820917 202521 2 042", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 68, nama: "DICKA FAHRUL ILMI", nip: "19851219 202521 1 060", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 69, nama: "GIAN NURADITIYA, S.Pd.", nip: "19921016 202521 1 076", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Luragung", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 70, nama: "DEDE SOPIYAN, SE..", nip: "19960404 202521 1 073", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 71, nama: "RENANDRA ADLICA JUHITMAH, S.P..", nip: "19931217 202521 1 080", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Mandirancan", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 72, nama: "TETEN NUGRAHA", nip: "19900523 202521 1 079", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 73, nama: "MOCHAMAD RIDZAL FEBRYANA", nip: "19940209 202521 1 064", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 74, nama: "IRMA SRIYANI, S.KM.", nip: "19930930 202521 2 084", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 75, nama: "HELLI SUSANTI, S.I.Kom.", nip: "19830215 202521 2 056", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Garawangi", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 76, nama: "AGUS SUSANTO", nip: "19930816 202521 1 087", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 77, nama: "MELA AMELIAWATI, S. Pd.", nip: "19860320 202521 2 049", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 78, nama: "DESI INDRIANI", nip: "19881222 202521 2 059", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Cidahu", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 79, nama: "TAUFIK RACHMANDANI, S.AP.", nip: "19900328 202521 1 066", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 80, nama: "RIZTNYA PAQUEENA ANANDYA, S.H..", nip: "19951128 202521 2 073", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 81, nama: "TIKA APRILIYANI, S.Pd.", nip: "19950415 202521 2 110", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Mandirancan", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 82, nama: "YANTHI YULIANTHI", nip: "19820726 202521 2 033", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "UPTD Pengendalian Penduduk Jalaksana", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 83, nama: "DIDIN ROSIDIN, S.IP..", nip: "19860825 202521 1 066", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Mandirancan", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 84, nama: "ANGGI TRIANSYAH, S.E..", nip: "19910304 202521 1 095", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 85, nama: "YAN ROBIANSYAH", nip: "19870601 202521 1 096", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 86, nama: "ARIS SUHERMAN", nip: "19850414 202521 1 095", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 87, nama: "RICKY MAHARDIKA, S.E.", nip: "19900918 202521 1 065", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 88, nama: "E. SITI NURLAELA", nip: "19850113 202521 2 040", gol: "NON", jabatan: "Operator Layanan Operasional", unit: "UPTD Pengendalian Penduduk Ciawigebang", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 89, nama: "DWIKA BANON, S.Pd..", nip: "19870812 202521 1 136", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "Sub Bagian Umum dan Kepegawaian - Sekretariat", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 90, nama: "TITO RAHAYU BACHTIAR, S.Kom.", nip: "19930811 202521 1 077", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 91, nama: "EKA GULIT TANGGUNG SUTARNO", nip: "19891226 202521 1 068", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Luragung", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 92, nama: "RIZKI ALY SANTOSA", nip: "20020919 202521 1 008", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" },
+            { no: 93, nama: "INDRA SURYA MANGGALA", nip: "19870511 202521 1 088", gol: "NON", jabatan: "Penata Layanan Operasional", unit: "UPTD Pengendalian Penduduk Subang", kp_terakhir: "01 Jan 2026", kp_berikutnya: "01 Jan 2030", status: "Belum Waktunya" }
         ];
 
-        // Muat dari localStorage jika ada
-        let pegawaiList = JSON.parse(localStorage.getItem('sigap_kp_list')) || defaultPegawaiList;
+        let pegawaiList = [];
+        let filteredPegawaiList = [];
 
-        function saveToLocalStorage() {
-            localStorage.setItem('sigap_kp_list', JSON.stringify(pegawaiList));
+        async function loadKpFromSupabase() {
+            const tbody = document.getElementById("kpTableBody");
+            const { data, error } = await sb
+                .from("kenaikan_pangkat")
+                .select("*")
+                .order("id", { ascending: true });
+
+            if (error) {
+                console.error("Error load kenaikan_pangkat:", error);
+                pegawaiList = [...defaultPegawaiList];
+                filteredPegawaiList = [...pegawaiList];
+                renderTable(filteredPegawaiList);
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                const { error: seedError } = await sb
+                    .from("kenaikan_pangkat")
+                    .upsert(defaultPegawaiList, { onConflict: "nip" });
+
+                if (seedError) {
+                    console.error("Error seed kenaikan_pangkat:", seedError);
+                    pegawaiList = [...defaultPegawaiList];
+                    filteredPegawaiList = [...pegawaiList];
+                    renderTable(filteredPegawaiList);
+                    return;
+                }
+
+                const { data: seededData } = await sb
+                    .from("kenaikan_pangkat")
+                    .select("*")
+                    .order("id", { ascending: true });
+
+                pegawaiList = seededData && seededData.length > 0 ? seededData : [...defaultPegawaiList];
+            } else {
+                pegawaiList = data;
+            }
+
+            filteredPegawaiList = [...pegawaiList];
+            renderTable(filteredPegawaiList);
         }
 
         function renderTable(data) {
@@ -570,13 +622,15 @@
             }
 
             data.forEach((peg, index) => {
-                let originalIndex = pegawaiList.findIndex(p => p.nip === peg.nip);
+                const targetKey = peg.id !== undefined && peg.id !== null ? peg.id : peg.nip;
+                const kpTerakhirVal = peg.kp_terakhir || peg.kpTerakhir || "-";
+                const kpBerikutnyaVal = peg.kp_berikutnya || peg.kpBerikutnya || "-";
 
                 let adminActionCell = '';
                 if (currentUserRole === 'admin') {
                     adminActionCell = `
                         <td class="py-3 px-4 text-center admin-only-col">
-                            <button onclick="openEditModal(${originalIndex})" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded text-xs font-semibold transition flex items-center gap-1 mx-auto">
+                            <button onclick="openEditModal('${targetKey}')" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded text-xs font-semibold transition flex items-center gap-1 mx-auto">
                                 <i class="fa-solid fa-pen-to-square"></i> Edit
                             </button>
                         </td>
@@ -597,8 +651,8 @@
                             <div class="text-gray-900 font-medium">${peg.jabatan}</div>
                             <div class="text-xs text-gray-500">${peg.unit}</div>
                         </td>
-                        <td class="py-3 px-4 text-center text-gray-600">${peg.kpTerakhir}</td>
-                        <td class="py-3 px-4 text-center text-gray-600">${peg.kpBerikutnya}</td>
+                        <td class="py-3 px-4 text-center text-gray-600">${kpTerakhirVal}</td>
+                        <td class="py-3 px-4 text-center text-gray-600">${kpBerikutnyaVal}</td>
                         <td class="py-3 px-4 text-center">
                             <span class="px-2.5 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">${peg.status}</span>
                         </td>
@@ -625,42 +679,49 @@
             document.getElementById('addModal').classList.add('hidden');
         }
 
-        function saveNewKp(e) {
+        async function saveNewKp(e) {
             e.preventDefault();
             if (currentUserRole !== 'admin') return;
 
             const newObj = {
-                nama: document.getElementById('addNama').value,
-                nip: document.getElementById('addNip').value,
-                gol: document.getElementById('addGol').value,
-                jabatan: document.getElementById('addJabatan').value,
-                unit: document.getElementById('addUnit').value,
-                kpTerakhir: document.getElementById('addKpTerakhir').value,
-                kpBerikutnya: document.getElementById('addKpBerikutnya').value,
-                status: document.getElementById('addStatus').value
+                no: pegawaiList.length + 1,
+                nama: document.getElementById('addNama').value.trim(),
+                nip: document.getElementById('addNip').value.trim(),
+                gol: document.getElementById('addGol').value.trim(),
+                jabatan: document.getElementById('addJabatan').value.trim(),
+                unit: document.getElementById('addUnit').value.trim(),
+                kp_terakhir: document.getElementById('addKpTerakhir').value.trim(),
+                kp_berikutnya: document.getElementById('addKpBerikutnya').value.trim(),
+                status: document.getElementById('addStatus').value.trim()
             };
 
-            pegawaiList.push(newObj);
-            saveToLocalStorage();
+            const { error } = await sb.from("kenaikan_pangkat").insert([newObj]);
+            if (error) {
+                alert("Gagal menyimpan data kenaikan pangkat ke Supabase: " + error.message);
+                return;
+            }
+
             closeAddModal();
-            filterTable();
+            await loadKpFromSupabase();
         }
 
         // Kontrol Modal Edit / Hapus
-        function openEditModal(index) {
+        function openEditModal(targetKey) {
             if (currentUserRole !== 'admin') {
                 alert('Akses ditolak! Hanya Admin yang dapat mengedit data.');
                 return;
             }
-            const item = pegawaiList[index];
-            document.getElementById('editIndexTarget').value = index;
+            const item = pegawaiList.find(p => String(p.id ?? p.nip) === String(targetKey));
+            if (!item) return;
+
+            document.getElementById('editIdTarget').value = item.id !== undefined && item.id !== null ? item.id : item.nip;
             document.getElementById('editNama').value = item.nama;
             document.getElementById('editNip').value = item.nip;
             document.getElementById('editGol').value = item.gol;
             document.getElementById('editJabatan').value = item.jabatan;
             document.getElementById('editUnit').value = item.unit;
-            document.getElementById('editKpTerakhir').value = item.kpTerakhir;
-            document.getElementById('editKpBerikutnya').value = item.kpBerikutnya;
+            document.getElementById('editKpTerakhir').value = item.kp_terakhir || item.kpTerakhir || "";
+            document.getElementById('editKpBerikutnya').value = item.kp_berikutnya || item.kpBerikutnya || "";
             document.getElementById('editStatus').value = item.status;
 
             document.getElementById('editModal').classList.remove('hidden');
@@ -670,59 +731,87 @@
             document.getElementById('editModal').classList.add('hidden');
         }
 
-        function saveEditKp(e) {
+        async function saveEditKp(e) {
             e.preventDefault();
             if (currentUserRole !== 'admin') return;
 
-            const idx = parseInt(document.getElementById('editIndexTarget').value);
-            if (!isNaN(idx) && pegawaiList[idx]) {
-                pegawaiList[idx] = {
-                    ...pegawaiList[idx],
-                    nama: document.getElementById('editNama').value,
-                    nip: document.getElementById('editNip').value,
-                    gol: document.getElementById('editGol').value,
-                    jabatan: document.getElementById('editJabatan').value,
-                    unit: document.getElementById('editUnit').value,
-                    kpTerakhir: document.getElementById('editKpTerakhir').value,
-                    kpBerikutnya: document.getElementById('editKpBerikutnya').value,
-                    status: document.getElementById('editStatus').value
-                };
+            const targetKey = document.getElementById('editIdTarget').value;
+            const item = pegawaiList.find(p => String(p.id ?? p.nip) === String(targetKey));
+            if (!item) return;
 
-                saveToLocalStorage();
-                closeEditModal();
-                filterTable();
+            const updatedFields = {
+                nama: document.getElementById('editNama').value.trim(),
+                nip: document.getElementById('editNip').value.trim(),
+                gol: document.getElementById('editGol').value.trim(),
+                jabatan: document.getElementById('editJabatan').value.trim(),
+                unit: document.getElementById('editUnit').value.trim(),
+                kp_terakhir: document.getElementById('editKpTerakhir').value.trim(),
+                kp_berikutnya: document.getElementById('editKpBerikutnya').value.trim(),
+                status: document.getElementById('editStatus').value.trim()
+            };
+
+            const query = item.id !== undefined && item.id !== null
+                ? sb.from("kenaikan_pangkat").update(updatedFields).eq("id", item.id)
+                : sb.from("kenaikan_pangkat").update(updatedFields).eq("nip", item.nip);
+
+            const { error } = await query;
+            if (error) {
+                alert("Gagal mengupdate data kenaikan pangkat di Supabase: " + error.message);
+                return;
             }
+
+            closeEditModal();
+            await loadKpFromSupabase();
         }
 
-        function deleteKpItem() {
-            const idx = parseInt(document.getElementById('editIndexTarget').value);
-            if (!isNaN(idx) && pegawaiList[idx]) {
-                if (confirm("Apakah Anda yakin ingin menghapus data kenaikan pangkat pegawai ini?")) {
-                    pegawaiList.splice(idx, 1);
-                    saveToLocalStorage();
-                    closeEditModal();
-                    filterTable();
+        async function deleteKpItem() {
+            const targetKey = document.getElementById('editIdTarget').value;
+            const item = pegawaiList.find(p => String(p.id ?? p.nip) === String(targetKey));
+            if (!item) return;
+
+            if (confirm("Apakah Anda yakin ingin menghapus data kenaikan pangkat pegawai ini?")) {
+                const query = item.id !== undefined && item.id !== null
+                    ? sb.from("kenaikan_pangkat").delete().eq("id", item.id)
+                    : sb.from("kenaikan_pangkat").delete().eq("nip", item.nip);
+
+                const { error } = await query;
+                if (error) {
+                    alert("Gagal menghapus data kenaikan pangkat di Supabase: " + error.message);
+                    return;
                 }
+
+                closeEditModal();
+                await loadKpFromSupabase();
             }
         }
 
         function filterTable() {
             const keyword = document.getElementById("searchInput").value.toLowerCase();
-            const filtered = pegawaiList.filter(peg => 
-                peg.nama.toLowerCase().includes(keyword) ||
-                peg.nip.toLowerCase().includes(keyword) ||
-                peg.gol.toLowerCase().includes(keyword) ||
-                peg.jabatan.toLowerCase().includes(keyword) ||
-                peg.unit.toLowerCase().includes(keyword)
+            filteredPegawaiList = pegawaiList.filter(peg => 
+                (peg.nama || "").toLowerCase().includes(keyword) ||
+                (peg.nip || "").toLowerCase().includes(keyword) ||
+                (peg.gol || "").toLowerCase().includes(keyword) ||
+                (peg.jabatan || "").toLowerCase().includes(keyword) ||
+                (peg.unit || "").toLowerCase().includes(keyword)
             );
-            renderTable(filtered);
+            renderTable(filteredPegawaiList);
         }
 
         function exportToExcel() {
             let wb = XLSX.utils.book_new();
             let wsData = [["NO", "NAMA PEGAWAI", "NIP", "GOL/RUANG", "JABATAN", "UNIT KERJA", "KP TERAKHIR", "KP BERIKUTNYA", "STATUS KP"]];
             pegawaiList.forEach((peg, idx) => {
-                wsData.push([idx + 1, peg.nama, peg.nip, peg.gol, peg.jabatan, peg.unit, peg.kpTerakhir, peg.kpBerikutnya, peg.status]);
+                wsData.push([
+                    idx + 1,
+                    peg.nama,
+                    peg.nip,
+                    peg.gol,
+                    peg.jabatan,
+                    peg.unit,
+                    peg.kp_terakhir || peg.kpTerakhir || "-",
+                    peg.kp_berikutnya || peg.kpBerikutnya || "-",
+                    peg.status
+                ]);
             });
             let ws = XLSX.utils.aoa_to_sheet(wsData);
             XLSX.utils.book_append_sheet(wb, ws, "Kenaikan Pangkat");
@@ -735,7 +824,13 @@
             doc.text("Jadwal Kenaikan Pangkat (KP) - DPPKBP3A Kabupaten Kuningan", 14, 15);
             
             let tableData = pegawaiList.map((peg, idx) => [
-                idx + 1, peg.nama + "\nNIP. " + peg.nip, peg.gol, peg.jabatan + "\n" + peg.unit, peg.kpTerakhir, peg.kpBerikutnya, peg.status
+                idx + 1,
+                peg.nama + "\nNIP. " + peg.nip,
+                peg.gol,
+                peg.jabatan + "\n" + peg.unit,
+                peg.kp_terakhir || peg.kpTerakhir || "-",
+                peg.kp_berikutnya || peg.kpBerikutnya || "-",
+                peg.status
             ]);
 
             doc.autoTable({
@@ -748,7 +843,7 @@
         }
 
         window.onload = function() {
-            renderTable(pegawaiList);
+            loadKpFromSupabase();
         };
     </script>
 </body>
