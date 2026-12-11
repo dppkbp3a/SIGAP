@@ -3,24 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manajemen Kenaikan Gaji Berkala (KGB) - SIGAP DPPKBP3A</title>
+    <title>Kenaikan Gaji Berkala (KGB) - SIGAP DPPKBP3A</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- Pustaka Ekspor PDF & Excel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    
+
     <style>
-        /* Gaya Khusus untuk Cetak Laporan (Print / Save as PDF) */
         @media print {
             @page {
                 size: A4 landscape;
                 margin: 10mm;
             }
-            aside, #topNavbarHeader, footer, .no-print, .stat-cards, .filter-bar, .page-header, .admin-only-col, #addModal, div[class*="mb-6"], div[class*="grid"], form {
+            aside, #topNavbarHeader, footer, .no-print, .stat-cards, .filter-bar, .page-header, .admin-only-col, #addModal, #editModal, div[class*="mb-6"], div[class*="grid"], form {
                 display: none !important;
             }
             body, html {
@@ -96,16 +98,14 @@
 <body class="bg-gray-100 font-sans">
 
     <div class="flex h-screen overflow-hidden">
-        
+
         <!-- Sidebar Navigation -->
         <aside class="w-64 bg-slate-900 text-slate-300 hidden md:flex flex-col justify-between shrink-0 no-print">
             <div>
-                <!-- Brand -->
                 <div class="h-16 flex items-center px-6 bg-slate-950 text-white font-bold text-lg gap-3">
                     <i class="fa-solid fa-calendar-check text-blue-500"></i>
                     <span>SIGAP DPPKBP3A</span>
                 </div>
-                <!-- Nav Links -->
                 <nav class="p-4 space-y-1 text-sm">
                     <a href="dashboard.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 transition">
                         <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
@@ -131,9 +131,8 @@
                     <a href="laporan.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 transition">
                         <i class="fa-solid fa-file-lines w-5"></i> Laporan
                     </a>
-               </nav>
+                </nav>
             </div>
-            <!-- Settings & Logout -->
             <div class="p-4 border-t border-slate-800">
                 <a href="index.html" onclick="logout()" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-red-400 hover:bg-slate-800 transition text-sm">
                     <i class="fa-solid fa-right-from-bracket w-5"></i> Keluar
@@ -143,78 +142,71 @@
 
         <!-- Main Content Area -->
         <div class="flex-1 flex flex-col overflow-y-auto">
-            
+
             <!-- Top Navbar -->
             <header id="topNavbarHeader" class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10 sticky top-0">
                 <div class="flex items-center gap-4">
-                    <span class="font-semibold text-gray-700">Manajemen Kenaikan Gaji Berkala (KGB)</span>
+                    <span class="font-semibold text-gray-700">Monitoring & Usulan Kenaikan Gaji Berkala (KGB) Pegawai</span>
                 </div>
-                <div class="flex items-center gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="text-right">
-                            <p class="text-sm font-bold text-gray-800" id="roleProfileName">Pegawai DPPKBP3A</p>
-                            <p class="text-xs text-gray-500" id="roleProfileDesc">Sistem Informasi Pegawai</p>
-                        </div>
-                        <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold" id="roleAvatar">
-                            P
-                        </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-gray-800" id="roleProfileName">Pegawai DPPKBP3A</p>
+                        <p class="text-xs text-gray-500" id="roleProfileDesc">Sistem Informasi Pegawai</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold" id="roleAvatar">
+                        P
                     </div>
                 </div>
             </header>
 
-            <!-- Main KGB Content -->
+            <!-- Content KGB -->
             <main class="p-6">
-                <!-- Header khusus saat hasil cetak diprint / save pdf -->
                 <div class="print-header">
                     <h3 class="text-sm font-bold uppercase">PEMERINTAH KABUPATEN KUNINGAN</h3>
                     <h2 class="text-base font-bold uppercase">DINAS PENGENDALIAN PENDUDUK, KELUARGA BERENCANA, PEMBERDAYAAN PEREMPUAN DAN PERLINDUNGAN ANAK</h2>
-                    <p class="text-xs text-gray-600 mt-1">Daftar Usulan Kenaikan Gaji Berkala (KGB) PNS</p>
+                    <p class="text-xs text-gray-600 mt-1">Daftar Usulan Kenaikan Gaji Berkala (KGB) Kepegawaian</p>
                     <hr class="border-t border-gray-400 mt-2">
                 </div>
 
-                <!-- Banner Informasi Utama -->
-                <div class="bg-gradient-to-r from-blue-700 to-indigo-800 rounded-2xl p-6 text-white shadow-md mb-6 no-print">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                        <div>
-                            <span class="bg-blue-500/30 text-blue-100 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Monitoring Berkas</span>
-                            <h1 class="text-2xl font-bold mt-2">Daftar Usulan Kenaikan Gaji Berkala (KGB) - TAHUN 2026</h1>
-                            <p class="text-blue-100 text-sm mt-1">Monitoring dan pengelolaan berkas usulan KGB Pegawai Negeri Sipil DPPKBP3A Kuningan.</p>
-                        </div>
-                        <!-- Tombol Tambah Usulan KGB (Khusus Admin) -->
-                        <button id="btnTambahKgb" onclick="openAddModal()" class="khusus-admin bg-white text-blue-700 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-50 shadow-sm flex items-center gap-2 transition hidden">
-                            <i class="fa-solid fa-plus"></i> Tambah Usulan KGB
+                <!-- Header Actions -->
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 page-header no-print">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800">Daftar Usulan Kenaikan Gaji Berkala (KGB)</h2>
+                        <p class="text-sm text-gray-500">Pemantauan jadwal KGB pegawai setiap 2 tahun sesuai golongan dan status pengajuan berkas.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btnTambahKgb" onclick="openAddModal()" class="khusus-admin bg-blue-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 shadow-sm flex items-center gap-2 transition hidden">
+                            <i class="fa-solid fa-plus"></i> Tambah KGB
+                        </button>
+                        <button onclick="exportToExcel()" class="bg-emerald-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-emerald-700 shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-file-excel"></i> Export Excel
+                        </button>
+                        <button onclick="exportToPDF()" class="bg-red-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-red-700 shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-file-pdf"></i> Cetak PDF
+                        </button>
+                        <button onclick="window.print()" class="bg-white text-gray-700 border border-gray-300 px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-gray-50 shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-print text-blue-600"></i> Cetak
                         </button>
                     </div>
                 </div>
 
                 <!-- Highlight Stat Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 stat-cards no-print">
-                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Total Usulan 2026</p>
-                            <h3 class="text-2xl font-bold text-slate-800 mt-1" id="statTotal">28 Pegawai</h3>
-                        </div>
-                        <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                            <i class="fa-solid fa-users text-lg"></i>
-                        </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 stat-cards no-print">
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Total Pegawai KGB</p>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1" id="statTotal">0</h3>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border border-amber-200 bg-amber-50/20 shadow-sm flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-amber-600 font-semibold uppercase tracking-wider">Periode KGB Terdekat</p>
-                            <h3 class="text-2xl font-bold text-amber-700 mt-1">Jan - Apr 2026</h3>
-                        </div>
-                        <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold">
-                            <i class="fa-solid fa-clock-rotate-left text-lg"></i>
-                        </div>
+                    <div class="bg-white p-4 rounded-xl border border-amber-200 bg-amber-50/30 shadow-sm">
+                        <p class="text-xs text-amber-600 font-semibold uppercase tracking-wider">Siap Diusulkan</p>
+                        <h3 class="text-2xl font-bold text-amber-700 mt-1" id="statSiap">0</h3>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border border-emerald-200 bg-emerald-50/20 shadow-sm flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-emerald-600 font-semibold uppercase tracking-wider">KGB Berikutnya</p>
-                            <h3 class="text-2xl font-bold text-emerald-700 mt-1">Tahun 2028</h3>
-                        </div>
-                        <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
-                            <i class="fa-solid fa-calendar-days text-lg"></i>
-                        </div>
+                    <div class="bg-white p-4 rounded-xl border border-blue-200 bg-blue-50/30 shadow-sm">
+                        <p class="text-xs text-blue-600 font-semibold uppercase tracking-wider">Sedang Diproses</p>
+                        <h3 class="text-2xl font-bold text-blue-700 mt-1" id="statProses">0</h3>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 shadow-sm">
+                        <p class="text-xs text-emerald-600 font-semibold uppercase tracking-wider">Selesai / Terbit SK</p>
+                        <h3 class="text-2xl font-bold text-emerald-700 mt-1" id="statSelesai">0</h3>
                     </div>
                 </div>
 
@@ -223,22 +215,18 @@
                     <div class="flex flex-col md:flex-row gap-3 w-full md:w-auto">
                         <div class="relative w-full md:w-80">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                            <input type="text" id="searchInput" placeholder="Cari Nama, NIP, Golongan..." class="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <input type="text" id="searchInput" placeholder="Cari Nama, NIP, atau Golongan..." class="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
+                        <select id="statusFilter" class="bg-gray-50 border border-gray-300 text-gray-700 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">Semua Status KGB</option>
+                            <option value="Siap Diusulkan">Siap Diusulkan</option>
+                            <option value="Sedang Diproses">Sedang Diproses</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Menunggu Jadwal">Menunggu Jadwal</option>
+                        </select>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <!-- Tombol Export Excel -->
-                        <button onclick="exportToExcel()" class="bg-emerald-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-emerald-700 shadow-sm flex items-center gap-2 transition">
-                            <i class="fa-solid fa-file-excel"></i> Export Excel
-                        </button>
-                        <!-- Tombol Cetak PDF -->
-                        <button onclick="exportToPDF()" class="bg-red-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-red-700 shadow-sm flex items-center gap-2 transition">
-                            <i class="fa-solid fa-file-pdf"></i> Cetak PDF
-                        </button>
-                        <!-- Tombol Cetak Browser -->
-                        <button onclick="window.print()" class="bg-white text-gray-700 border border-gray-300 px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-gray-50 shadow-sm flex items-center gap-2 transition">
-                            <i class="fa-solid fa-print text-blue-600"></i> Cetak
-                        </button>
+                    <div class="text-xs text-gray-500 font-medium w-full md:w-auto text-right">
+                        Menampilkan <strong id="dataCount" class="text-gray-800">0</strong> Data KGB
                     </div>
                 </div>
 
@@ -249,16 +237,22 @@
                             <thead>
                                 <tr class="bg-slate-900 text-white text-xs uppercase font-semibold">
                                     <th class="py-3.5 px-4 text-center">No</th>
-                                    <th class="py-3.5 px-4">NIP & Nama Pegawai</th>
-                                    <th class="py-3.5 px-4">Jabatan & Gol.</th>
-                                    <th class="py-3.5 px-4">KGB Terakhir</th>
-                                    <th class="py-3.5 px-4">Usulan KGB 2026</th>
-                                    <th class="py-3.5 px-4">KGB Berikutnya</th>
-                                    <th class="py-3.5 px-4 text-center admin-only-col hidden no-print">Aksi</th>
+                                    <th class="py-3.5 px-4">NIP</th>
+                                    <th class="py-3.5 px-4">Nama Lengkap</th>
+                                    <th class="py-3.5 px-4 text-center">Golongan</th>
+                                    <th class="py-3.5 px-4 text-center">KGB Terakhir</th>
+                                    <th class="py-3.5 px-4 text-center">KGB Berikutnya</th>
+                                    <th class="py-3.5 px-4 text-center">Status KGB</th>
+                                    <th class="py-3.5 px-4 text-center admin-only-col hidden no-print">Aksi Admin</th>
                                 </tr>
                             </thead>
                             <tbody id="kgbTableBody" class="divide-y divide-gray-200 text-sm text-gray-700">
-                                <!-- Render via JS -->
+                                <tr>
+                                    <td colspan="8" class="text-center py-6 text-gray-400">
+                                        <i class="fa-solid fa-spinner fa-spin text-xl mb-2 block"></i>
+                                        Memuat data KGB dari Supabase...
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -267,37 +261,44 @@
         </div>
     </div>
 
-    <!-- Modal Tambah KGB (Khusus Admin) -->
+    <!-- Modal Tambah Data KGB (Khusus Admin) -->
     <div id="addModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="font-bold text-lg text-gray-800">Tambah Usulan KGB Baru</h3>
+                <h3 class="font-bold text-lg text-gray-800">Tambah Data KGB Baru</h3>
                 <button onclick="closeAddModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <form id="formAddKgb" onsubmit="saveNewKgb(event)" class="space-y-3 text-sm">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Nama Pegawai & Gelar</label>
-                    <input type="text" id="addNama" placeholder="Contoh: NAMA PEGAWAI, S.Sos." required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
-                </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">NIP Pegawai</label>
                     <input type="text" id="addNip" placeholder="Contoh: 19700810 199002 1 001" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Jabatan & Golongan</label>
-                    <input type="text" id="addJabatan" placeholder="Contoh: Pembina Tk.I / IV/b" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Nama Lengkap & Gelar</label>
+                    <input type="text" id="addNama" placeholder="Contoh: NAMA PEGAWAI, S.Sos." required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">KGB Terakhir</label>
-                    <input type="text" id="addKgbTerakhir" placeholder="Contoh: 01 Feb 2024" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Golongan</label>
+                    <input type="text" id="addGolongan" placeholder="Contoh: III/d atau IX" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">KGB Terakhir</label>
+                        <input type="text" id="addKgbTerakhir" placeholder="01-01-2025" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">KGB Berikutnya</label>
+                        <input type="text" id="addKgbBerikutnya" placeholder="01-01-2027" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Usulan KGB 2026</label>
-                    <input type="text" id="addUsulanKgb" placeholder="Contoh: 01 Feb 2026" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">KGB Berikutnya</label>
-                    <input type="text" id="addKgbBerikutnya" placeholder="Contoh: 01 Feb 2028" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Status KGB</label>
+                    <select id="addStatusKgb" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                        <option value="Menunggu Jadwal">Menunggu Jadwal</option>
+                        <option value="Siap Diusulkan">Siap Diusulkan</option>
+                        <option value="Sedang Diproses">Sedang Diproses</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAddModal()" class="px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200">Batal</button>
@@ -307,8 +308,65 @@
         </div>
     </div>
 
-    <!-- Script Utama -->
+    <!-- Modal Edit / Hapus Data KGB (Khusus Admin) -->
+    <div id="editModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-gray-800">Edit Data KGB</h3>
+                <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <input type="hidden" id="editIndexTarget">
+            <form id="formEditKgb" onsubmit="saveEditKgb(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">NIP Pegawai</label>
+                    <input type="text" id="editNip" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Nama Lengkap & Gelar</label>
+                    <input type="text" id="editNama" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Golongan</label>
+                    <input type="text" id="editGolongan" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">KGB Terakhir</label>
+                        <input type="text" id="editKgbTerakhir" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">KGB Berikutnya</label>
+                        <input type="text" id="editKgbBerikutnya" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Status KGB</label>
+                    <select id="editStatusKgb" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                        <option value="Menunggu Jadwal">Menunggu Jadwal</option>
+                        <option value="Siap Diusulkan">Siap Diusulkan</option>
+                        <option value="Sedang Diproses">Sedang Diproses</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t">
+                    <button type="button" onclick="deleteKgbItem()" class="px-3 py-2 bg-red-50 text-red-600 text-sm font-semibold rounded-lg hover:bg-red-100 flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash"></i> Hapus Data
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeEditModal()" class="px-3 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200">Batal</button>
+                        <button type="submit" class="px-3 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700">Simpan Perubahan</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
+        // Konfigurasi Supabase Project Kamu
+        const SUPABASE_URL = "https://mabpbqwlcsvznnxlpsmg.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYnBicXdsY3N2em5ueGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzUzNzMsImV4cCI6MjExMjU1MTM3M30.guwu-vfbRrcmwcAS2W68uGI4bhnccsrL2mepCgywrP8";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         let currentUserRole = localStorage.getItem("userRole") || 'pegawai';
 
         const storedName = localStorage.getItem("user_nama");
@@ -317,54 +375,194 @@
         const avatar = document.getElementById('roleAvatar');
 
         if (currentUserRole === 'admin') {
-            profName.textContent = storedName || "Admin DPPKBP3A";
-            profDesc.textContent = "Sistem Informasi Pegawai";
-            avatar.textContent = "A";
+            if(profName) profName.textContent = storedName || "Admin DPPKBP3A";
+            if(profDesc) profDesc.textContent = "Sistem Informasi Pegawai";
+            if(avatar) avatar.textContent = "A";
         } else {
-            profName.textContent = storedName || "Pegawai DPPKBP3A";
-            profDesc.textContent = "Akses Mandiri";
-            avatar.textContent = "P";
+            if(profName) profName.textContent = storedName || "Pegawai DPPKBP3A";
+            if(profDesc) profDesc.textContent = "Akses Mandiri";
+            if(avatar) avatar.textContent = "P";
         }
 
         const defaultDataKgb = [
-            { no: 1, nama: "H. APIP ROPI'I, Ners, S.Sos, S.KM, MMKes.", nip: "19700810 199002 1 001", jabatan: "Pembina Tk.I", gol: "IV/b", kgbTerakhir: "01 Feb 2024", usulanKgb: "01 Feb 2026", kgbBerikutnya: "01 Feb 2028" },
-            { no: 2, nama: "dr. EDDY SYARIEF, MM., MM.RS.", nip: "19720301 200604 1 011", jabatan: "Pembina Tk.I", gol: "IV/b", kgbTerakhir: "01 Apr 2024", usulanKgb: "01 Apr 2026", kgbBerikutnya: "01 Apr 2028" },
-            { no: 3, nama: "ANTON SUPRAPTO, S.Kep.Ners. ,M.K.M.", nip: "19810602 200801 1 006", jabatan: "Pembina", gol: "IV/a", kgbTerakhir: "01 Jan 2024", usulanKgb: "01 Jan 2026", kgbBerikutnya: "01 Jan 2028" },
-            { no: 4, nama: "H. NOVI PRIHAWAN, A.KS.", nip: "19741110 200801 1 018", jabatan: "Penata Tk.I", gol: "III/d", kgbTerakhir: "01 Jan 2024", usulanKgb: "01 Jan 2026", kgbBerikutnya: "01 Jan 2028" },
-            { no: 5, nama: "YAYAT SUDRAJAT, S.Pd.", nip: "19690215 199003 1 003", jabatan: "Penata Tk.I", gol: "III/d", kgbTerakhir: "01 Mar 2024", usulanKgb: "01 Mar 2026", kgbBerikutnya: "01 Mar 2028" },
-            { no: 6, nama: "INDRIASARI, S.Kep., Ners.", nip: "19780627 200604 2 017", jabatan: "Penata Tk.I", gol: "III/d", kgbTerakhir: "01 Apr 2024", usulanKgb: "01 Apr 2026", kgbBerikutnya: "01 Apr 2028" }
+            { no: 1, nip: "19700810 199002 1 001", nama: "H. APIP ROPI'I, Ners, S.Sos, S.KM, MMKes.", golongan: "IV/b", kgb_terakhir: "01-02-2025", kgb_berikutnya: "01-02-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 2, nip: "19720301 200604 1 011", nama: "dr. EDDY SYARIEF, MM., MM.RS.", golongan: "IV/b", kgb_terakhir: "01-04-2025", kgb_berikutnya: "01-04-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 3, nip: "19791029 200501 1 003", nama: "ANWAR NASIHIN, S.Kom., M.Si.", golongan: "IV/a", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 4, nip: "19810602 200801 1 006", nama: "ANTON SUPRAPTO, S.Kep.Ners. ,M.K.M.", golongan: "IV/a", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 5, nip: "19741110 200801 1 018", nama: "H. NOVI PRIHAWAN, A.KS.", golongan: "IV/a", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 6, nip: "19760504 199901 2 001", nama: "IJAH HODIJAH, SE.", golongan: "III/d", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 7, nip: "19680823 199312 1 001", nama: "Drs. NANANG JUHANA", golongan: "IV/b", kgb_terakhir: "01-12-2024", kgb_berikutnya: "01-12-2026", status_kgb: "Siap Diusulkan" },
+            { no: 8, nip: "19680911 199003 1 006", nama: "KOMARUDIN, SKM., MMKes.", golongan: "IV/b", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 9, nip: "19780416 200901 2 003", nama: "EUIS KOMARIAH, S.Pd., M.M.", golongan: "IV/a", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 10, nip: "19690215 199003 1 003", nama: "YAYAT SUDRAJAT, S.Pd.", golongan: "IV/a", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 11, nip: "19780627 200604 2 017", nama: "INDRIASARI, S.Kep., Ners.", golongan: "IV/a", kgb_terakhir: "01-04-2025", kgb_berikutnya: "01-04-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 12, nip: "19770205 200801 1 007", nama: "DIDIN AWALUDIN, S.Pd..", golongan: "III/d", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 13, nip: "19811104 200801 2 009", nama: "DINI NOVIANTI RATNA JUWITA, SE.", golongan: "III/d", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 14, nip: "19780502 200801 2 009", nama: "SITI NURJANAH, SE.", golongan: "III/d", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 15, nip: "19730203 201001 1 001", nama: "SAID, SH.", golongan: "III/d", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 16, nip: "19880718 201411 2 001", nama: "dr. ADHIANI KOESMAN", golongan: "III/d", kgb_terakhir: "01-11-2025", kgb_berikutnya: "01-11-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 17, nip: "19720210 200801 1 004", nama: "ERO JUHARA, S.AP.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 18, nip: "19811025 200501 1 006", nama: "DENI WAHYUDI PRIADI, SKM., M.A.P..", golongan: "III/d", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 19, nip: "19780516 201001 2 001", nama: "YOYOM SITI MARIAM, S.IP.", golongan: "III/d", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 20, nip: "19811110 200604 2 007", nama: "NOPA PUJIHASTUTI, SE., M.A.P", golongan: "III/d", kgb_terakhir: "01-04-2025", kgb_berikutnya: "01-04-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 21, nip: "19730619 200801 2 006", nama: "ETI SUARTI, SE., M.Si.", golongan: "III/d", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 22, nip: "19700127 199503 2 002", nama: "Dra. NARUL HAYATI", golongan: "III/d", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 23, nip: "19710831 200003 2 003", nama: "NUNUNG NURZAENAH, SE.", golongan: "III/d", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 24, nip: "19760823 200801 1 004", nama: "DIKDIK MEDIAGUSDIANA, SE..", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 25, nip: "19831209 200901 2 002", nama: "SRI YATI, SE.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 26, nip: "19821211 201101 1 001", nama: "HENDRA SUHENDRA, S.Sos.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 27, nip: "19750716 200801 1 005", nama: "JAJANG JARKASIH, S.AP.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 28, nip: "19750409 200801 2 007", nama: "EUIS NURMALA, SE.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 29, nip: "19720720 200701 1 013", nama: "UDIN MAHRUDIN, S.Sos.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 30, nip: "19830620 200901 2 006", nama: "NINA NURAFNI, S.Pd.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 31, nip: "19800802 200901 2 002", nama: "ELIS KARMANAH, S.Pd.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 32, nip: "19741228 200701 2 009", nama: "YENI MULYATI, SE.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 33, nip: "19740823 201001 1 001", nama: "MAS`UD, SE.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 34, nip: "19760404 200701 1 013", nama: "MAMAN SULAEMAN, S.IP., M.A.P..", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 35, nip: "19830213 200901 1 001", nama: "NANAN HERDIAMAN, S.IP.", golongan: "III/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 36, nip: "19721204 200003 1 004", nama: "RADIMAN, S.IP.", golongan: "III/b", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 37, nip: "19851205 201001 2 001", nama: "TATI HERNAWATI, S.IP.", golongan: "III/b", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 38, nip: "19690228 199503 1 001", nama: "Drs. WAWAN IKHWANUDIN", golongan: "III/b", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 39, nip: "19700706 200501 1 011", nama: "UDI RUDI, S.Pd.,MM.", golongan: "III/b", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 40, nip: "19810216 200501 2 011", nama: "GINA MERANI SARIFIANTI, S.Sos.", golongan: "III/b", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 41, nip: "19700101 200701 2 030", nama: "KUSTINI, SE., MM.", golongan: "III/b", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 42, nip: "19710720 200604 1 008", nama: "H. RAHMAN, S.Sos.", golongan: "III/b", kgb_terakhir: "01-04-2025", kgb_berikutnya: "01-04-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 43, nip: "19810715 200901 2 008", nama: "LINA HERLINA, SE.", golongan: "III/b", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 44, nip: "19710515 200701 2 013", nama: "ENOK SUNDARSIH, SE.", golongan: "III/b", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 45, nip: "19770920 201001 2 003", nama: "IDA SUCIATI, S.IP.", golongan: "III/b", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 46, nip: "19750128 200701 1 001", nama: "UCI SANUSI, S.IP.", golongan: "III/a", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 47, nip: "19920524 202203 2 007", nama: "AYU SEKARDINI, S.KM.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 48, nip: "19941116 202521 2 005", nama: "TIA NURWULAN, S.E.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 49, nip: "19790507 201001 1 003", nama: "DEDE ALIMUDINSYAH, S.IP.", golongan: "II/d", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 50, nip: "19810427 200701 2 006", nama: "YANI SUPRIYANI", golongan: "II/c", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 51, nip: "19881005 202321 1 029", nama: "KOMARUDIN, SE.", golongan: "VII", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 52, nip: "19730109 201409 1 001", nama: "TOTO SUGIANTO, S.IP.", golongan: "II/b", kgb_terakhir: "01-09-2025", kgb_berikutnya: "01-09-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 53, nip: "19710713 200801 2 002", nama: "AENI NURAENI", golongan: "II/b", kgb_terakhir: "01-01-2025", kgb_berikutnya: "01-01-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 54, nip: "19691127 200906 1 003", nama: "HERY HERYANTO", golongan: "II/b", kgb_terakhir: "01-06-2025", kgb_berikutnya: "01-06-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 55, nip: "19921028 202521 1 011", nama: "INDRA HARTONO", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 56, nip: "19810503 202521 2 004", nama: "MELY MELIAWATI", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 57, nip: "19910915 202521 1 095", nama: "SULAEMAN", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 58, nip: "19870606 202521 1 132", nama: "SARYOMAN", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 59, nip: "19940720 202521 1 078", nama: "DANI KURNIAWAN", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 60, nip: "19930228 202521 1 087", nama: "INDRA CAHYA, S.Pd..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 61, nip: "19950217 202521 2 066", nama: "SISKA ANJAR LESTARY, S.KM.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 62, nip: "19941014 202521 1 051", nama: "OBY RIZKI BASKARA, S.E.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 63, nip: "19970307 202521 2 076", nama: "DIANA SRI WAHYUNI, S.Ak.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 64, nip: "19970506 202521 2 057", nama: "NISA NADILA FAJARINI, S.H..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 65, nip: "19740707 202521 2 039", nama: "SAPTINAH, S.Pd..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 66, nip: "19820507 202521 2 051", nama: "INDAH WULANSARI PURNAMANINGRUM, S.Pd.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 67, nip: "19820917 202521 2 042", nama: "FENY SUKMA ASIH, S.P..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 68, nip: "19851219 202521 1 060", nama: "DICKA FAHRUL ILMI", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 69, nip: "19921016 202521 1 076", nama: "GIAN NURADITIYA, S.Pd.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 70, nip: "19960404 202521 1 073", nama: "DEDE SOPIYAN, SE..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 71, nip: "19931217 202521 1 080", nama: "RENANDRA ADLICA JUHITMAH, S.P..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 72, nip: "19900523 202521 1 079", nama: "TETEN NUGRAHA", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 73, nip: "19940209 202521 1 064", nama: "MOCHAMAD RIDZAL FEBRYANA", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 74, nip: "19930930 202521 2 084", nama: "IRMA SRIYANI, S.KM.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 75, nip: "19830215 202521 2 056", nama: "HELLI SUSANTI, S.I.Kom.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 76, nip: "19930816 202521 1 087", nama: "AGUS SUSANTO", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 77, nip: "19860320 202521 2 049", nama: "MELA AMELIAWATI, S. Pd.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 78, nip: "19881222 202521 2 059", nama: "DESI INDRIANI", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 79, nip: "19900328 202521 1 066", nama: "TAUFIK RACHMANDANI, S.AP.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 80, nip: "19951128 202521 2 073", nama: "RIZTNYA PAQUEENA ANANDYA, S.H..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 81, nip: "19950415 202521 2 110", nama: "TIKA APRILIYANI, S.Pd.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 82, nip: "19820726 202521 2 033", nama: "YANTHI YULIANTHI", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 83, nip: "19860825 202521 1 066", nama: "DIDIN ROSIDIN, S.IP..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 84, nip: "19910304 202521 1 095", nama: "ANGGI TRIANSYAH, S.E..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 85, nip: "19870601 202521 1 096", nama: "YAN ROBIANSYAH", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 86, nip: "19850414 202521 1 095", nama: "ARIS SUHERMAN", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 87, nip: "19900918 202521 1 065", nama: "RICKY MAHARDIKA, S.E.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 88, nip: "19850113 202521 2 040", nama: "E. SITI NURLAELA", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 89, nip: "19870812 202521 1 136", nama: "DWIKA BANON, S.Pd..", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 90, nip: "19930811 202521 1 077", nama: "TITO RAHAYU BACHTIAR, S.Kom.", golongan: "IX", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 91, nip: "19891226 202521 1 068", nama: "EKA GULIT TANGGUNG SUTARNO", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 92, nip: "20020919 202521 1 008", nama: "RIZKI ALY SANTOSA", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" },
+            { no: 93, nip: "19870511 202521 1 088", nama: "INDRA SURYA MANGGALA", golongan: "V", kgb_terakhir: "01-03-2025", kgb_berikutnya: "01-03-2027", status_kgb: "Menunggu Jadwal" }
         ];
 
-        let dataKgb = JSON.parse(localStorage.getItem('sigap_kgb_list')) || defaultDataKgb;
+        let dataKgb = [...defaultDataKgb];
         let activeData = [...dataKgb];
 
         const kgbTableBody = document.getElementById('kgbTableBody');
         const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const dataCount = document.getElementById('dataCount');
 
-        function saveToLocalStorage() {
-            localStorage.setItem('sigap_kgb_list', JSON.stringify(dataKgb));
+        function normalizeKgbRow(row) {
+            return {
+                ...row,
+                status_kgb: row.status_kgb ?? row.statusKgb ?? "Menunggu Jadwal"
+            };
+        }
+
+        async function loadKgbFromSupabase() {
+            const { data, error } = await sb
+                .from("kgb")
+                .select("*")
+                .order("id", { ascending: true });
+
+            if (error) {
+                console.error("Error load kgb:", error);
+                dataKgb = [...defaultDataKgb];
+                filterData();
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                const { error: seedError } = await sb
+                    .from("kgb")
+                    .upsert(defaultDataKgb, { onConflict: "nip" });
+
+                if (seedError) {
+                    console.error("Error seed kgb:", seedError);
+                    dataKgb = [...defaultDataKgb];
+                    filterData();
+                    return;
+                }
+
+                const { data: seededData } = await sb
+                    .from("kgb")
+                    .select("*")
+                    .order("id", { ascending: true });
+
+                dataKgb = seededData && seededData.length > 0
+                    ? seededData.map(normalizeKgbRow)
+                    : [...defaultDataKgb];
+            } else {
+                dataKgb = data.map(normalizeKgbRow);
+            }
+
+            filterData();
+        }
+
+        function getStatusText(item) {
+            return item.status_kgb ?? item.statusKgb ?? "Menunggu Jadwal";
         }
 
         function renderKgb(data) {
             activeData = data;
             kgbTableBody.innerHTML = '';
+            dataCount.textContent = data.length;
+
+            let countSiap = 0;
+            let countProses = 0;
+            let countSelesai = 0;
 
             const adminCols = document.querySelectorAll('.admin-only-col');
             const btnTambah = document.getElementById('btnTambahKgb');
 
             adminCols.forEach(el => {
-                if(currentUserRole === 'admin') el.classList.remove('hidden');
+                if (currentUserRole === 'admin') el.classList.remove('hidden');
                 else el.classList.add('hidden');
             });
 
-            if(currentUserRole === 'admin') {
-                if(btnTambah) btnTambah.classList.remove('hidden');
-            } else {
-                if(btnTambah) btnTambah.classList.add('hidden');
+            if (btnTambah) {
+                if (currentUserRole === 'admin') btnTambah.classList.remove('hidden');
+                else btnTambah.classList.add('hidden');
             }
 
             if (data.length === 0) {
-                kgbTableBody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-gray-400">Data usulan KGB tidak ditemukan.</td></tr>`;
+                kgbTableBody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-gray-400">Data KGB tidak ditemukan.</td></tr>`;
                 return;
             }
 
@@ -372,13 +570,28 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50 transition';
 
+                const statusText = getStatusText(item);
+                let badge = '<span class="bg-slate-100 text-slate-700 border border-slate-300 text-xs px-2.5 py-1 rounded-full font-medium">Menunggu Jadwal</span>';
+
+                if (statusText === "Siap Diusulkan") {
+                    badge = '<span class="bg-amber-100 text-amber-800 border border-amber-300 text-xs px-2.5 py-1 rounded-full font-bold">Siap Diusulkan</span>';
+                    countSiap++;
+                } else if (statusText === "Sedang Diproses") {
+                    badge = '<span class="bg-blue-100 text-blue-700 border border-blue-200 text-xs px-2.5 py-1 rounded-full font-semibold">Sedang Diproses</span>';
+                    countProses++;
+                } else if (statusText === "Selesai") {
+                    badge = '<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs px-2.5 py-1 rounded-full font-semibold">Selesai</span>';
+                    countSelesai++;
+                }
+
+                const targetKey = item.id !== undefined && item.id !== null ? item.id : item.nip;
+
                 let adminActionCell = '';
-                if(currentUserRole === 'admin') {
-                    const originalIndex = dataKgb.findIndex(k => k.nip === item.nip);
+                if (currentUserRole === 'admin') {
                     adminActionCell = `
                         <td class="py-3.5 px-4 text-center admin-only-col no-print">
-                            <button onclick="deleteKgbItem(${originalIndex})" class="bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white px-2.5 py-1 rounded text-xs font-semibold transition inline-flex items-center gap-1">
-                                <i class="fa-solid fa-trash"></i> Hapus
+                            <button onclick="openEditModal('${encodeURIComponent(String(targetKey))}')" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded text-xs font-semibold transition flex items-center gap-1 mx-auto">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit
                             </button>
                         </td>
                     `;
@@ -387,26 +600,26 @@
                 }
 
                 tr.innerHTML = `
-                    <td class="py-3.5 px-4 text-center font-bold text-slate-800 text-xs">${idx + 1}</td>
-                    <td class="py-3.5 px-4">
-                        <div class="font-bold text-gray-900">${item.nama}</div>
-                        <div class="font-mono text-xs text-gray-500">NIP. ${item.nip}</div>
-                    </td>
-                    <td class="py-3.5 px-4">
-                        <div class="text-gray-800 font-medium">${item.jabatan}</div>
-                        <div class="text-blue-600 text-xs font-bold">${item.gol}</div>
-                    </td>
-                    <td class="py-3.5 px-4 font-mono text-xs text-gray-600">${item.kgbTerakhir}</td>
-                    <td class="py-3.5 px-4 font-mono text-xs text-blue-700 font-bold">${item.usulanKgb}</td>
-                    <td class="py-3.5 px-4 font-mono text-xs text-emerald-700 font-bold">${item.kgbBerikutnya}</td>
+                    <td class="py-3.5 px-4 text-center font-bold text-gray-500 text-xs">${idx + 1}</td>
+                    <td class="py-3.5 px-4 font-mono text-xs text-gray-600">${item.nip}</td>
+                    <td class="py-3.5 px-4 font-semibold text-gray-800">${item.nama}</td>
+                    <td class="py-3.5 px-4 text-center font-bold text-slate-700 text-xs">${item.golongan}</td>
+                    <td class="py-3.5 px-4 text-center font-mono text-xs text-gray-600">${item.kgb_terakhir}</td>
+                    <td class="py-3.5 px-4 text-center font-mono text-xs font-bold text-blue-700">${item.kgb_berikutnya}</td>
+                    <td class="py-3.5 px-4 text-center">${badge}</td>
                     ${adminActionCell}
                 `;
                 kgbTableBody.appendChild(tr);
             });
+
+            document.getElementById('statTotal').textContent = dataKgb.length;
+            document.getElementById('statSiap').textContent = countSiap;
+            document.getElementById('statProses').textContent = countProses;
+            document.getElementById('statSelesai').textContent = countSelesai;
         }
 
         function openAddModal() {
-            if(currentUserRole !== 'admin') {
+            if (currentUserRole !== 'admin') {
                 alert('Akses ditolak! Hanya Admin yang dapat menambah data.');
                 return;
             }
@@ -418,46 +631,115 @@
             document.getElementById('addModal').classList.add('hidden');
         }
 
-        function saveNewKgb(e) {
+        async function saveNewKgb(e) {
             e.preventDefault();
-            if(currentUserRole !== 'admin') return;
+            if (currentUserRole !== 'admin') return;
 
             const newObj = {
                 no: dataKgb.length + 1,
-                nama: document.getElementById('addNama').value,
-                nip: document.getElementById('addNip').value,
-                jabatan: document.getElementById('addJabatan').value,
-                gol: "III/c",
-                kgbTerakhir: document.getElementById('addKgbTerakhir').value,
-                usulanKgb: document.getElementById('addUsulanKgb').value,
-                kgbBerikutnya: document.getElementById('addKgbBerikutnya').value
+                nip: document.getElementById('addNip').value.trim(),
+                nama: document.getElementById('addNama').value.trim(),
+                golongan: document.getElementById('addGolongan').value.trim(),
+                kgb_terakhir: document.getElementById('addKgbTerakhir').value.trim(),
+                kgb_berikutnya: document.getElementById('addKgbBerikutnya').value.trim(),
+                status_kgb: document.getElementById('addStatusKgb').value
             };
 
-            dataKgb.push(newObj);
-            saveToLocalStorage();
+            const { error } = await sb.from("kgb").insert([newObj]);
+            if (error) {
+                alert("Gagal menyimpan data KGB ke Supabase: " + error.message);
+                return;
+            }
+
             closeAddModal();
-            filterData();
+            await loadKgbFromSupabase();
         }
 
-        function deleteKgbItem(index) {
-            if(currentUserRole !== 'admin') return;
-            if(confirm("Apakah Anda yakin ingin menghapus data usulan KGB pegawai ini?")) {
-                dataKgb.splice(index, 1);
-                saveToLocalStorage();
-                filterData();
+        function openEditModal(encodedKey) {
+            if (currentUserRole !== 'admin') {
+                alert('Akses ditolak! Hanya Admin yang dapat mengedit data.');
+                return;
+            }
+            const targetKey = decodeURIComponent(encodedKey);
+            const item = dataKgb.find(p => String(p.id ?? p.nip) === String(targetKey));
+            if (!item) return;
+
+            document.getElementById('editIndexTarget').value = item.id !== undefined && item.id !== null ? item.id : item.nip;
+            document.getElementById('editNip').value = item.nip;
+            document.getElementById('editNama').value = item.nama;
+            document.getElementById('editGolongan').value = item.golongan;
+            document.getElementById('editKgbTerakhir').value = item.kgb_terakhir;
+            document.getElementById('editKgbBerikutnya').value = item.kgb_berikutnya;
+            document.getElementById('editStatusKgb').value = getStatusText(item);
+
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+
+        async function saveEditKgb(e) {
+            e.preventDefault();
+            if (currentUserRole !== 'admin') return;
+
+            const targetKey = document.getElementById('editIndexTarget').value;
+            const item = dataKgb.find(p => String(p.id ?? p.nip) === String(targetKey));
+            if (!item) return;
+
+            const updatedFields = {
+                nip: document.getElementById('editNip').value.trim(),
+                nama: document.getElementById('editNama').value.trim(),
+                golongan: document.getElementById('editGolongan').value.trim(),
+                kgb_terakhir: document.getElementById('editKgbTerakhir').value.trim(),
+                kgb_berikutnya: document.getElementById('editKgbBerikutnya').value.trim(),
+                status_kgb: document.getElementById('editStatusKgb').value
+            };
+
+            const query = item.id !== undefined && item.id !== null
+                ? sb.from("kgb").update(updatedFields).eq("id", item.id)
+                : sb.from("kgb").update(updatedFields).eq("nip", item.nip);
+
+            const { error } = await query;
+            if (error) {
+                alert("Gagal mengupdate data KGB di Supabase: " + error.message);
+                return;
+            }
+
+            closeEditModal();
+            await loadKgbFromSupabase();
+        }
+
+        async function deleteKgbItem() {
+            const targetKey = document.getElementById('editIndexTarget').value;
+            const item = dataKgb.find(p => String(p.id ?? p.nip) === String(targetKey));
+            if (!item) return;
+
+            if (confirm("Apakah Anda yakin ingin menghapus data KGB pegawai ini?")) {
+                const query = item.id !== undefined && item.id !== null
+                    ? sb.from("kgb").delete().eq("id", item.id)
+                    : sb.from("kgb").delete().eq("nip", item.nip);
+
+                const { error } = await query;
+                if (error) {
+                    alert("Gagal menghapus data KGB di Supabase: " + error.message);
+                    return;
+                }
+
+                closeEditModal();
+                await loadKgbFromSupabase();
             }
         }
 
         function exportToExcel() {
             const formatted = activeData.map((d, i) => ({
                 "No": i + 1,
-                "Nama Pegawai": d.nama,
                 "NIP": d.nip,
-                "Jabatan": d.jabatan,
-                "Golongan": d.gol,
-                "KGB Terakhir": d.kgbTerakhir,
-                "Usulan KGB 2026": d.usulanKgb,
-                "KGB Berikutnya": d.kgbBerikutnya
+                "Nama Lengkap": d.nama,
+                "Golongan": d.golongan,
+                "KGB Terakhir": d.kgb_terakhir,
+                "KGB Berikutnya": d.kgb_berikutnya,
+                "Status KGB": getStatusText(d)
             }));
             const worksheet = XLSX.utils.json_to_sheet(formatted);
             const workbook = XLSX.utils.book_new();
@@ -473,29 +755,32 @@
             doc.text("PEMERINTAH KABUPATEN KUNINGAN", 14, 12, { fontStyle: 'bold' });
             doc.text("DINAS PENGENDALIAN PENDUDUK, KELUARGA BERENCANA, PEMBERDAYAAN PEREMPUAN DAN PERLINDUNGAN ANAK", 14, 18, { fontStyle: 'bold' });
             doc.setFontSize(10);
-            doc.text("Daftar Usulan Kenaikan Gaji Berkala (KGB) PNS", 14, 24);
+            doc.text("Daftar Usulan Kenaikan Gaji Berkala (KGB) Kepegawaian", 14, 24);
 
             const tableRows = activeData.map((item, idx) => [
                 idx + 1,
-                `${item.nama}\nNIP. ${item.nip}`,
-                `${item.jabatan}\n(${item.gol})`,
-                item.kgbTerakhir,
-                item.usulanKgb,
-                item.kgbBerikutnya
+                item.nip,
+                item.nama,
+                item.golongan,
+                item.kgb_terakhir,
+                item.kgb_berikutnya,
+                getStatusText(item)
             ]);
 
             doc.autoTable({
                 startY: 28,
-                head: [['No', 'NIP & Nama Pegawai', 'Jabatan & Gol.', 'KGB Terakhir', 'Usulan KGB 2026', 'KGB Berikutnya']],
+                head: [['No', 'NIP', 'Nama Lengkap', 'Golongan', 'KGB Terakhir', 'KGB Berikutnya', 'Status KGB']],
                 body: tableRows,
                 theme: 'grid',
                 styles: { fontSize: 8, cellPadding: 2 },
                 headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
                 columnStyles: {
                     0: { halign: 'center', cellWidth: 10 },
-                    3: { halign: 'center', cellWidth: 28 },
-                    4: { halign: 'center', cellWidth: 28 },
-                    5: { halign: 'center', cellWidth: 28 }
+                    1: { halign: 'center', cellWidth: 35 },
+                    3: { halign: 'center', cellWidth: 20 },
+                    4: { halign: 'center', cellWidth: 25 },
+                    5: { halign: 'center', cellWidth: 25 },
+                    6: { halign: 'center', cellWidth: 30 }
                 }
             });
 
@@ -504,18 +789,24 @@
 
         function filterData() {
             const searchVal = searchInput.value.toLowerCase();
+            const statusVal = statusFilter.value;
+
             const filtered = dataKgb.filter(item => {
-                return item.nama.toLowerCase().includes(searchVal) || 
-                       item.nip.toLowerCase().includes(searchVal) ||
-                       item.jabatan.toLowerCase().includes(searchVal) ||
-                       item.gol.toLowerCase().includes(searchVal);
+                const matchSearch = (item.nama || "").toLowerCase().includes(searchVal) ||
+                                    (item.nip || "").toLowerCase().includes(searchVal) ||
+                                    (item.golongan || "").toLowerCase().includes(searchVal);
+                const matchStatus = (statusVal === 'all') || (getStatusText(item) === statusVal);
+
+                return matchSearch && matchStatus;
             });
+
             renderKgb(filtered);
         }
 
         searchInput.addEventListener('input', filterData);
+        statusFilter.addEventListener('change', filterData);
 
-        renderKgb(dataKgb);
+        document.addEventListener('DOMContentLoaded', () => loadKgbFromSupabase());
     </script>
 </body>
 </html>
