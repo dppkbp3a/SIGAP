@@ -16,10 +16,25 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <!-- Style Khusus Cetak / Print (Hanya Judul & Tabel, Multi-Halaman) -->
+    <!-- Style Khusus Cetak / Print -->
     <style>
         @media print {
-            aside, header, .no-print, #editModal, #addModal, .col-aksi, .filter-container, .stat-cards, form {
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+
+            /* Sembunyikan semua elemen navigasi, sidebar, header web, tombol, modal, filter, statistik, dan kolom aksi */
+            aside, 
+            header, 
+            .no-print, 
+            #editModal, 
+            #addModal, 
+            .col-aksi, 
+            .stat-cards,
+            .filter-container,
+            .flex > div:first-child,
+            div[class*="flex flex-col md:flex-row md:items-center md:justify-between"] {
                 display: none !important;
             }
 
@@ -28,6 +43,8 @@
                 color: #000 !important;
                 height: auto !important;
                 overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
 
             .flex, .flex-1, main {
@@ -41,6 +58,7 @@
             .bg-white, .shadow-sm, .border {
                 border: none !important;
                 box-shadow: none !important;
+                background: transparent !important;
             }
 
             table {
@@ -58,6 +76,7 @@
                 border: 1px solid #cbd5e1 !important;
                 padding: 6px 8px !important;
                 font-size: 11px !important;
+                color: #000 !important;
             }
 
             thead {
@@ -74,7 +93,7 @@
             .print-header {
                 display: block !important;
                 text-align: center;
-                margin-bottom: 20px;
+                margin-bottom: 15px !important;
             }
         }
 
