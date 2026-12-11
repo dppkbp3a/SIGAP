@@ -8,6 +8,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- Pustaka Ekspor PDF & Excel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
@@ -261,7 +264,12 @@
                                 </tr>
                             </thead>
                             <tbody id="penghargaanTableBody" class="divide-y divide-gray-200 text-sm text-gray-700">
-                                <!-- Data dirender via JavaScript -->
+                                <tr>
+                                    <td colspan="8" class="text-center py-6 text-gray-400">
+                                        <i class="fa-solid fa-spinner fa-spin text-xl mb-2 block"></i>
+                                        Memuat data Penghargaan dari Supabase...
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -385,6 +393,11 @@
     </div>
 
     <script>
+        // Konfigurasi Supabase Project Kamu
+        const SUPABASE_URL = "https://mabpbqwlcsvznnxlpsmg.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYnBicXdsY3N2em5ueGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzUzNzMsImV4cCI6MjExMjU1MTM3M30.guwu-vfbRrcmwcAS2W68uGI4bhnccsrL2mepCgywrP8";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         // Ambil role dari localStorage (mengikuti akun login)
         let currentUserRole = localStorage.getItem("userRole") || 'pegawai';
 
@@ -445,20 +458,62 @@
             { no: 38, nama: "Drs. WAWAN IKHWANUDIN", mk: 1995, p10: 2005, p20: 2015, p30: 2025, u10: 2004, u20: 2014, u30: 2024 },
             { no: 39, nama: "UDI RUDI, S.Pd.,MM.", mk: 2005, p10: 2015, p20: 2025, p30: 2035, u10: 2014, u20: 2024, u30: 2034 },
             { no: 40, nama: "GINA MERANI SARIFIANTI, S.Sos.", mk: 2005, p10: 2015, p20: 2025, p30: 2035, u10: 2014, u20: 2024, u30: 2034 },
+            { no: 41, nama: "KUSTINI, SE., MM.", mk: 2007, p10: 2017, p20: 2027, p30: 2037, u10: 2016, u20: 2026, u30: 2036 },
             { no: 42, nama: "H. RAHMAN, S.Sos.", mk: 2006, p10: 2016, p20: 2026, p30: 2036, u10: 2015, u20: 2025, u30: 2035 },
             { no: 43, nama: "LINA HERLINA, SE.", mk: 2009, p10: 2019, p20: 2029, p30: 2039, u10: 2018, u20: 2028, u30: 2038 },
             { no: 44, nama: "ENOK SUNDARSIH, SE.", mk: 2007, p10: 2017, p20: 2027, p30: 2037, u10: 2016, u20: 2026, u30: 2036 },
             { no: 45, nama: "IDA SUCIATI, S.IP.", mk: 2010, p10: 2020, p20: 2030, p30: 2040, u10: 2019, u20: 2029, u30: 2039 },
             { no: 46, nama: "UCI SANUSI, S.IP.", mk: 2007, p10: 2017, p20: 2027, p30: 2037, u10: 2016, u20: 2026, u30: 2036 },
             { no: 47, nama: "AYU SEKARDINI, S.KM.", mk: 2022, p10: 2032, p20: 2042, p30: 2052, u10: 2031, u20: 2041, u30: 2051 },
+            { no: 48, nama: "TIA NURWULAN, S.E.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
             { no: 49, nama: "DEDE ALIMUDINSYAH, S.IP.", mk: 2010, p10: 2020, p20: 2030, p30: 2040, u10: 2019, u20: 2029, u30: 2039 },
             { no: 50, nama: "YANI SUPRIYANI", mk: 2007, p10: 2017, p20: 2027, p30: 2037, u10: 2016, u20: 2026, u30: 2036 },
+            { no: 51, nama: "KOMARUDIN, SE.", mk: 2023, p10: 2033, p20: 2043, p30: 2053, u10: 2032, u20: 2042, u30: 2052 },
             { no: 52, nama: "TOTO SUGIANTO, S.IP.", mk: 2014, p10: 2024, p20: 2034, p30: 2044, u10: 2023, u20: 2033, u30: 2043 },
-            { no: 53, nama: "AENI NURAENI", mk: 2008, p10: 2018, p20: 2028, p30: 2038, u10: 2017, u20: 2027, u30: 2037 }
+            { no: 53, nama: "AENI NURAENI", mk: 2008, p10: 2018, p20: 2028, p30: 2038, u10: 2017, u20: 2027, u30: 2037 },
+            { no: 54, nama: "HERY HERYANTO", mk: 2009, p10: 2019, p20: 2029, p30: 2039, u10: 2018, u20: 2028, u30: 2038 },
+            { no: 55, nama: "INDRA HARTONO", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 56, nama: "MELY MELIAWATI", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 57, nama: "SULAEMAN", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 58, nama: "SARYOMAN", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 59, nama: "DANI KURNIAWAN", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 60, nama: "INDRA CAHYA, S.Pd..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 61, nama: "SISKA ANJAR LESTARY, S.KM.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 62, nama: "OBY RIZKI BASKARA, S.E.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 63, nama: "DIANA SRI WAHYUNI, S.Ak.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 64, nama: "NISA NADILA FAJARINI, S.H..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 65, nama: "SAPTINAH, S.Pd..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 66, nama: "INDAH WULANSARI PURNAMANINGRUM, S.Pd.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 67, nama: "FENY SUKMA ASIH, S.P..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 68, nama: "DICKA FAHRUL ILMI", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 69, nama: "GIAN NURADITIYA, S.Pd.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 70, nama: "DEDE SOPIYAN, SE..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 71, nama: "RENANDRA ADLICA JUHITMAH, S.P..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 72, nama: "TETEN NUGRAHA", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 73, nama: "MOCHAMAD RIDZAL FEBRYANA", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 74, nama: "IRMA SRIYANI, S.KM.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 75, nama: "HELLI SUSANTI, S.I.Kom.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 76, nama: "AGUS SUSANTO", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 77, nama: "MELA AMELIAWATI, S. Pd.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 78, nama: "DESI INDRIANI", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 79, nama: "TAUFIK RACHMANDANI, S.AP.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 80, nama: "RIZTNYA PAQUEENA ANANDYA, S.H..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 81, nama: "TIKA APRILIYANI, S.Pd.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 82, nama: "YANTHI YULIANTHI", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 83, nama: "DIDIN ROSIDIN, S.IP..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 84, nama: "ANGGI TRIANSYAH, S.E..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 85, nama: "YAN ROBIANSYAH", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 86, nama: "ARIS SUHERMAN", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 87, nama: "RICKY MAHARDIKA, S.E.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 88, nama: "E. SITI NURLAELA", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 89, nama: "DWIKA BANON, S.Pd..", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 90, nama: "TITO RAHAYU BACHTIAR, S.Kom.", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 91, nama: "EKA GULIT TANGGUNG SUTARNO", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 92, nama: "RIZKI ALY SANTOSA", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 },
+            { no: 93, nama: "INDRA SURYA MANGGALA", mk: 2025, p10: 2035, p20: 2045, p30: 2055, u10: 2034, u20: 2044, u30: 2054 }
         ];
 
-        // Muat data dari localStorage jika ada
-        let dataPenghargaan = JSON.parse(localStorage.getItem('sigap_penghargaan_list')) || defaultDataPenghargaan;
+        let dataPenghargaan = [...defaultDataPenghargaan];
 
         const penghargaanTableBody = document.getElementById('penghargaanTableBody');
         const searchInput = document.getElementById('searchInput');
@@ -468,8 +523,42 @@
         const currentYear = new Date().getFullYear();
         let activeData = [...dataPenghargaan];
 
-        function saveToLocalStorage() {
-            localStorage.setItem('sigap_penghargaan_list', JSON.stringify(dataPenghargaan));
+        async function loadPenghargaanFromSupabase() {
+            const { data, error } = await sb
+                .from("penghargaan")
+                .select("*")
+                .order("id", { ascending: true });
+
+            if (error) {
+                console.error("Error load penghargaan:", error);
+                dataPenghargaan = [...defaultDataPenghargaan];
+                filterData();
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                const { error: seedError } = await sb
+                    .from("penghargaan")
+                    .upsert(defaultDataPenghargaan, { onConflict: "nama" });
+
+                if (seedError) {
+                    console.error("Error seed penghargaan:", seedError);
+                    dataPenghargaan = [...defaultDataPenghargaan];
+                    filterData();
+                    return;
+                }
+
+                const { data: seededData } = await sb
+                    .from("penghargaan")
+                    .select("*")
+                    .order("id", { ascending: true });
+
+                dataPenghargaan = seededData && seededData.length > 0 ? seededData : [...defaultDataPenghargaan];
+            } else {
+                dataPenghargaan = data;
+            }
+
+            filterData();
         }
 
         function getStatusText(item) {
@@ -555,14 +644,13 @@
                     return `<div class="${colorClass}">${periode} <span class="text-[10px] text-gray-400 block print:text-black">(Usulan: ${usulan})</span></div>`;
                 };
 
-                // Cari index asli data di array utama
-                const originalIndex = dataPenghargaan.findIndex(p => p.nama === item.nama && p.mk === item.mk);
+                const targetKey = item.id !== undefined && item.id !== null ? item.id : item.nama;
 
                 let adminActionCell = '';
                 if(currentUserRole === 'admin') {
                     adminActionCell = `
                         <td class="py-3.5 px-4 text-center admin-only-col no-print">
-                            <button onclick="openEditModal(${originalIndex})" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded text-xs font-semibold transition flex items-center gap-1 mx-auto">
+                            <button onclick="openEditModal('${encodeURIComponent(String(targetKey))}')" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded text-xs font-semibold transition flex items-center gap-1 mx-auto">
                                 <i class="fa-solid fa-pen-to-square"></i> Edit
                             </button>
                         </td>
@@ -604,13 +692,13 @@
             document.getElementById('addModal').classList.add('hidden');
         }
 
-        function saveNewPenghargaan(e) {
+        async function saveNewPenghargaan(e) {
             e.preventDefault();
             if(currentUserRole !== 'admin') return;
 
             const newObj = {
                 no: dataPenghargaan.length + 1,
-                nama: document.getElementById('addNama').value,
+                nama: document.getElementById('addNama').value.trim(),
                 mk: parseInt(document.getElementById('addMk').value),
                 p10: parseInt(document.getElementById('addP10').value),
                 u10: parseInt(document.getElementById('addU10').value),
@@ -620,20 +708,27 @@
                 u30: parseInt(document.getElementById('addU30').value)
             };
 
-            dataPenghargaan.push(newObj);
-            saveToLocalStorage();
+            const { error } = await sb.from("penghargaan").insert([newObj]);
+            if (error) {
+                alert("Gagal menyimpan data penghargaan ke Supabase: " + error.message);
+                return;
+            }
+
             closeAddModal();
-            filterData();
+            await loadPenghargaanFromSupabase();
         }
 
         // Kontrol Modal Edit & Hapus
-        function openEditModal(index) {
+        function openEditModal(encodedKey) {
             if(currentUserRole !== 'admin') {
                 alert('Akses ditolak! Hanya Admin yang dapat mengedit data.');
                 return;
             }
-            const item = dataPenghargaan[index];
-            document.getElementById('editIndexTarget').value = index;
+            const targetKey = decodeURIComponent(encodedKey);
+            const item = dataPenghargaan.find(p => String(p.id ?? p.nama) === String(targetKey));
+            if(!item) return;
+
+            document.getElementById('editIndexTarget').value = item.id !== undefined && item.id !== null ? item.id : item.nama;
             document.getElementById('editNama').value = item.nama;
             document.getElementById('editMk').value = item.mk;
             document.getElementById('editP10').value = item.p10;
@@ -650,39 +745,57 @@
             document.getElementById('editModal').classList.add('hidden');
         }
 
-        function saveEditPenghargaan(e) {
+        async function saveEditPenghargaan(e) {
             e.preventDefault();
             if(currentUserRole !== 'admin') return;
 
-            const idx = parseInt(document.getElementById('editIndexTarget').value);
-            if(!isNaN(idx) && dataPenghargaan[idx]) {
-                dataPenghargaan[idx] = {
-                    ...dataPenghargaan[idx],
-                    nama: document.getElementById('editNama').value,
-                    mk: parseInt(document.getElementById('editMk').value),
-                    p10: parseInt(document.getElementById('editP10').value),
-                    u10: parseInt(document.getElementById('editU10').value),
-                    p20: parseInt(document.getElementById('editP20').value),
-                    u20: parseInt(document.getElementById('editU20').value),
-                    p30: parseInt(document.getElementById('editP30').value),
-                    u30: parseInt(document.getElementById('editU30').value)
-                };
+            const targetKey = document.getElementById('editIndexTarget').value;
+            const item = dataPenghargaan.find(p => String(p.id ?? p.nama) === String(targetKey));
+            if(!item) return;
 
-                saveToLocalStorage();
-                closeEditModal();
-                filterData();
+            const updatedFields = {
+                nama: document.getElementById('editNama').value.trim(),
+                mk: parseInt(document.getElementById('editMk').value),
+                p10: parseInt(document.getElementById('editP10').value),
+                u10: parseInt(document.getElementById('editU10').value),
+                p20: parseInt(document.getElementById('editP20').value),
+                u20: parseInt(document.getElementById('editU20').value),
+                p30: parseInt(document.getElementById('editP30').value),
+                u30: parseInt(document.getElementById('editU30').value)
+            };
+
+            const query = item.id !== undefined && item.id !== null
+                ? sb.from("penghargaan").update(updatedFields).eq("id", item.id)
+                : sb.from("penghargaan").update(updatedFields).eq("nama", item.nama);
+
+            const { error } = await query;
+            if (error) {
+                alert("Gagal mengupdate data penghargaan di Supabase: " + error.message);
+                return;
             }
+
+            closeEditModal();
+            await loadPenghargaanFromSupabase();
         }
 
-        function deletePenghargaanItem() {
-            const idx = parseInt(document.getElementById('editIndexTarget').value);
-            if(!isNaN(idx) && dataPenghargaan[idx]) {
-                if(confirm("Apakah Anda yakin ingin menghapus data usulan penghargaan pegawai ini?")) {
-                    dataPenghargaan.splice(idx, 1);
-                    saveToLocalStorage();
-                    closeEditModal();
-                    filterData();
+        async function deletePenghargaanItem() {
+            const targetKey = document.getElementById('editIndexTarget').value;
+            const item = dataPenghargaan.find(p => String(p.id ?? p.nama) === String(targetKey));
+            if(!item) return;
+
+            if(confirm("Apakah Anda yakin ingin menghapus data usulan penghargaan pegawai ini?")) {
+                const query = item.id !== undefined && item.id !== null
+                    ? sb.from("penghargaan").delete().eq("id", item.id)
+                    : sb.from("penghargaan").delete().eq("nama", item.nama);
+
+                const { error } = await query;
+                if (error) {
+                    alert("Gagal menghapus data penghargaan di Supabase: " + error.message);
+                    return;
                 }
+
+                closeEditModal();
+                await loadPenghargaanFromSupabase();
             }
         }
 
@@ -691,7 +804,7 @@
             const catVal = categoryFilter.value;
 
             const filtered = dataPenghargaan.filter(item => {
-                const matchSearch = item.nama.toLowerCase().includes(searchVal);
+                const matchSearch = (item.nama || "").toLowerCase().includes(searchVal);
                 let matchCat = true;
 
                 if (catVal === '10') matchCat = (item.p10 === currentYear || item.u10 === currentYear);
@@ -766,7 +879,7 @@
         searchInput.addEventListener('input', filterData);
         categoryFilter.addEventListener('change', filterData);
 
-        document.addEventListener('DOMContentLoaded', () => renderPenghargaan(dataPenghargaan));
+        document.addEventListener('DOMContentLoaded', () => loadPenghargaanFromSupabase());
     </script>
 </body>
 </html>
