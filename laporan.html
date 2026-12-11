@@ -7,6 +7,9 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <!-- Library untuk Ekspor PDF & Excel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -254,7 +257,12 @@
                                     </tr>
                                 </thead>
                                 <tbody id="tableKP" class="divide-y divide-gray-200 text-sm text-gray-700">
-                                    <!-- Rendered via JS -->
+                                    <tr>
+                                        <td colspan="7" class="text-center py-6 text-gray-400">
+                                            <i class="fa-solid fa-spinner fa-spin text-lg mr-2"></i>
+                                            Memuat data laporan dari Supabase...
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -283,7 +291,12 @@
                                     </tr>
                                 </thead>
                                 <tbody id="tablePenghargaan" class="divide-y divide-gray-200 text-sm text-gray-700">
-                                    <!-- Rendered via JS -->
+                                    <tr>
+                                        <td colspan="7" class="text-center py-6 text-gray-400">
+                                            <i class="fa-solid fa-spinner fa-spin text-lg mr-2"></i>
+                                            Memuat data laporan dari Supabase...
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -447,6 +460,11 @@
 
     <!-- Script Data & Role Validation Logic -->
     <script>
+        // Konfigurasi Supabase Project Kamu
+        const SUPABASE_URL = "https://mabpbqwlcsvznnxlpsmg.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYnBicXdsY3N2em5ueGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzUzNzMsImV4cCI6MjExMjU1MTM3M30.guwu-vfbRrcmwcAS2W68uGI4bhnccsrL2mepCgywrP8";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         // Ambil role langsung dari localStorage secara otomatis
         let currentUserRole = localStorage.getItem("userRole") || 'admin';
 
@@ -466,7 +484,7 @@
             avatar.textContent = "P";
         }
 
-        const dbLaporan = {
+        const defaultDbLaporan = {
             "2026": {
                 kp: [
                     { no: 1, nip: "19700810 199002 1 001", nama: "H. APIP ROPI'I, Ners, S.Sos, S.KM, MMKes.", gol_lama: "IV/b", gol_baru: "IV/c", periode: "April 2026", status: "SK Terbit" },
@@ -500,9 +518,113 @@
             }
         };
 
+        let dbLaporan = {
+            "2026": {
+                kp: [...defaultDbLaporan["2026"].kp],
+                penghargaan: [...defaultDbLaporan["2026"].penghargaan]
+            },
+            "2025": {
+                kp: [...defaultDbLaporan["2025"].kp],
+                penghargaan: [...defaultDbLaporan["2025"].penghargaan]
+            }
+        };
+
+        function buildSeedRowsFromDefault() {
+            const rows = [];
+            Object.entries(defaultDbLaporan).forEach(([tahun, groups]) => {
+                (groups.kp || []).forEach((item, idx) => {
+                    rows.push({
+                        tahun,
+                        kategori: "kp",
+                        no: item.no ?? idx + 1,
+                        nip: item.nip,
+                        nama: item.nama,
+                        gol_lama: item.gol_lama,
+                        gol_baru: item.gol_baru,
+                        periode: item.periode,
+                        jenis: null,
+                        masa_kerja: null,
+                        status: item.status
+                    });
+                });
+                (groups.penghargaan || []).forEach((item, idx) => {
+                    rows.push({
+                        tahun,
+                        kategori: "penghargaan",
+                        no: item.no ?? idx + 1,
+                        nip: item.nip,
+                        nama: item.nama,
+                        gol_lama: null,
+                        gol_baru: null,
+                        periode: null,
+                        jenis: item.jenis,
+                        masa_kerja: item.masa_kerja,
+                        status: item.status
+                    });
+                });
+            });
+            return rows;
+        }
+
+        function groupRowsByTahun(rows) {
+            const grouped = {
+                "2026": { kp: [], penghargaan: [] },
+                "2025": { kp: [], penghargaan: [] }
+            };
+
+            rows.forEach((row) => {
+                const yr = String(row.tahun || "2026");
+                if (!grouped[yr]) {
+                    grouped[yr] = { kp: [], penghargaan: [] };
+                }
+                if (row.kategori === "penghargaan") {
+                    grouped[yr].penghargaan.push(row);
+                } else {
+                    grouped[yr].kp.push(row);
+                }
+            });
+
+            return grouped;
+        }
+
+        async function loadLaporanFromSupabase(tahun) {
+            const { data, error } = await sb
+                .from("laporan_rekap")
+                .select("*")
+                .order("id", { ascending: true });
+
+            if (error) {
+                console.error("Error load laporan_rekap:", error);
+                renderLaporan(tahun);
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                const seedRows = buildSeedRowsFromDefault();
+                const { data: insertedData, error: seedError } = await sb
+                    .from("laporan_rekap")
+                    .insert(seedRows)
+                    .select("*");
+
+                if (seedError) {
+                    console.error("Error seed laporan_rekap:", seedError);
+                    renderLaporan(tahun);
+                    return;
+                }
+
+                dbLaporan = groupRowsByTahun(insertedData || []);
+            } else {
+                dbLaporan = groupRowsByTahun(data);
+            }
+
+            renderLaporan(tahun);
+        }
+
         function renderLaporan(tahun) {
+            if (!dbLaporan[tahun]) {
+                dbLaporan[tahun] = { kp: [], penghargaan: [] };
+            }
             const currentData = dbLaporan[tahun];
-            if (!currentData) return;
 
             document.getElementById('badgeKP').textContent = `Periode ${tahun}`;
             document.getElementById('badgePenghargaan').textContent = `Periode ${tahun}`;
@@ -546,9 +668,9 @@
                             <div class="font-bold text-gray-900">${item.nama}</div>
                             <div class="text-xs text-gray-500 font-mono">${item.nip}</div>
                         </td>
-                        <td class="py-3 px-4 text-center font-medium">${item.gol_lama}</td>
-                        <td class="py-3 px-4 text-center font-bold text-blue-700">${item.gol_baru}</td>
-                        <td class="py-3 px-4 text-center font-medium text-xs">${item.periode}</td>
+                        <td class="py-3 px-4 text-center font-medium">${item.gol_lama || '-'}</td>
+                        <td class="py-3 px-4 text-center font-bold text-blue-700">${item.gol_baru || '-'}</td>
+                        <td class="py-3 px-4 text-center font-medium text-xs">${item.periode || '-'}</td>
                         <td class="py-3 px-4 text-center">
                             <span class="border px-2 py-0.5 rounded text-xs font-semibold ${badgeClass}">
                                 ${item.status}
@@ -564,10 +686,10 @@
             let countApprovedPenghargaan = 0;
 
             currentData.penghargaan.forEach((item, index) => {
-                if (item.status.includes('Disetujui')) countApprovedPenghargaan++;
+                if ((item.status || '').includes('Disetujui')) countApprovedPenghargaan++;
 
                 let badgeClass = 'bg-purple-100 text-purple-800 border-purple-300';
-                if (item.status.includes('Disetujui')) badgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-300';
+                if ((item.status || '').includes('Disetujui')) badgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-300';
 
                 let actionTd = currentUserRole === 'admin' ? `
                     <td class="py-3 px-4 text-center no-print space-x-1">
@@ -587,9 +709,9 @@
                             <div class="font-bold text-gray-900">${item.nama}</div>
                             <div class="text-xs text-gray-500 font-mono">${item.nip}</div>
                         </td>
-                        <td class="py-3 px-4 font-semibold text-slate-800">${item.jenis}</td>
-                        <td class="py-3 px-4 text-center text-xs font-bold text-amber-700">${item.masa_kerja}</td>
-                        <td class="py-3 px-4 text-center font-medium text-xs">${item.tahun}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${item.jenis || '-'}</td>
+                        <td class="py-3 px-4 text-center text-xs font-bold text-amber-700">${item.masa_kerja || '-'}</td>
+                        <td class="py-3 px-4 text-center font-medium text-xs">${item.tahun || tahun}</td>
                         <td class="py-3 px-4 text-center">
                             <span class="border px-2 py-0.5 rounded text-xs font-semibold ${badgeClass}">
                                 ${item.status}
@@ -641,40 +763,56 @@
             }
         }
 
-        function saveAddReport(event) {
+        async function saveAddReport(event) {
             event.preventDefault();
             if (currentUserRole !== 'admin') return;
 
             const tahun = document.getElementById('periodeFilter').value;
             const cat = document.getElementById('addCategory').value;
-            const nama = document.getElementById('addNama').value;
-            const nip = document.getElementById('addNip').value;
+            const nama = document.getElementById('addNama').value.trim();
+            const nip = document.getElementById('addNip').value.trim();
 
             if (!dbLaporan[tahun]) {
                 dbLaporan[tahun] = { kp: [], penghargaan: [] };
             }
 
+            let newRow = {
+                tahun,
+                kategori: cat,
+                no: dbLaporan[tahun][cat].length + 1,
+                nip,
+                nama,
+                gol_lama: null,
+                gol_baru: null,
+                periode: null,
+                jenis: null,
+                masa_kerja: null,
+                status: ""
+            };
+
             if (cat === 'kp') {
-                const gol_lama = document.getElementById('addGolLama').value || '-';
-                const gol_baru = document.getElementById('addGolBaru').value || '-';
-                const periode = document.getElementById('addPeriodeKP').value || '-';
-                const status = document.getElementById('addStatusKP').value;
-
-                dbLaporan[tahun].kp.push({ no: dbLaporan[tahun].kp.length + 1, nip, nama, gol_lama, gol_baru, periode, status });
+                newRow.gol_lama = document.getElementById('addGolLama').value.trim() || '-';
+                newRow.gol_baru = document.getElementById('addGolBaru').value.trim() || '-';
+                newRow.periode = document.getElementById('addPeriodeKP').value.trim() || '-';
+                newRow.status = document.getElementById('addStatusKP').value;
             } else {
-                const jenis = document.getElementById('addJenisPenghargaan').value || '-';
-                const masa_kerja = document.getElementById('addMasaKerja').value || '-';
-                const status = document.getElementById('addStatusPenghargaan').value;
+                newRow.jenis = document.getElementById('addJenisPenghargaan').value.trim() || '-';
+                newRow.masa_kerja = document.getElementById('addMasaKerja').value.trim() || '-';
+                newRow.status = document.getElementById('addStatusPenghargaan').value;
+            }
 
-                dbLaporan[tahun].penghargaan.push({ no: dbLaporan[tahun].penghargaan.length + 1, nip, nama, jenis, masa_kerja, tahun, status });
+            const { error } = await sb.from("laporan_rekap").insert([newRow]);
+            if (error) {
+                alert("Gagal menyimpan laporan ke Supabase: " + error.message);
+                return;
             }
 
             closeAddModal();
-            renderLaporan(tahun);
+            await loadLaporanFromSupabase(tahun);
         }
 
         // Fungsi Hapus Laporan
-        function deleteReport(type, index) {
+        async function deleteReport(type, index) {
             if (currentUserRole !== 'admin') {
                 alert('Akses ditolak! Hanya Admin yang dapat menghapus laporan.');
                 return;
@@ -682,14 +820,23 @@
 
             if (confirm("Apakah Anda yakin ingin menghapus data laporan ini?")) {
                 const tahun = document.getElementById('periodeFilter').value;
-                dbLaporan[tahun][type].splice(index, 1);
-                
-                // Re-numbering no urut
-                dbLaporan[tahun][type].forEach((item, idx) => {
-                    item.no = idx + 1;
-                });
+                const item = dbLaporan[tahun][type][index];
+                if (!item) return;
 
-                renderLaporan(tahun);
+                let query = sb.from("laporan_rekap").delete();
+                if (item.id !== undefined && item.id !== null) {
+                    query = query.eq("id", item.id);
+                } else {
+                    query = query.eq("tahun", tahun).eq("kategori", type).eq("nip", item.nip).eq("nama", item.nama);
+                }
+
+                const { error } = await query;
+                if (error) {
+                    alert("Gagal menghapus laporan di Supabase: " + error.message);
+                    return;
+                }
+
+                await loadLaporanFromSupabase(tahun);
             }
         }
 
@@ -701,6 +848,7 @@
 
             const tahun = document.getElementById('periodeFilter').value;
             const item = dbLaporan[tahun][type][index];
+            if (!item) return;
 
             document.getElementById('editType').value = type;
             document.getElementById('editIndex').value = index;
@@ -714,14 +862,14 @@
                 document.getElementById('modalTitle').textContent = 'Edit Data Kenaikan Pangkat';
                 fieldKP.classList.remove('hidden');
                 fieldPenghargaan.classList.add('hidden');
-                document.getElementById('editGolBaru').value = item.gol_baru;
-                document.getElementById('editStatusKP').value = item.status;
+                document.getElementById('editGolBaru').value = item.gol_baru || '';
+                document.getElementById('editStatusKP').value = item.status || 'SK Terbit';
             } else {
                 document.getElementById('modalTitle').textContent = 'Edit Data Penghargaan';
                 fieldKP.classList.add('hidden');
                 fieldPenghargaan.classList.remove('hidden');
-                document.getElementById('editJenisPenghargaan').value = item.jenis;
-                document.getElementById('editStatusPenghargaan').value = item.status;
+                document.getElementById('editJenisPenghargaan').value = item.jenis || '';
+                document.getElementById('editStatusPenghargaan').value = item.status || 'Disetujui / Piagam Rilis';
             }
 
             document.getElementById('editModal').classList.remove('hidden');
@@ -733,24 +881,44 @@
             document.getElementById('editModal').classList.add('hidden');
         }
 
-        function saveEdit(event) {
+        async function saveEdit(event) {
             event.preventDefault();
             if (currentUserRole !== 'admin') return;
 
             const tahun = document.getElementById('periodeFilter').value;
             const type = document.getElementById('editType').value;
-            const index = document.getElementById('editIndex').value;
+            const index = parseInt(document.getElementById('editIndex').value);
+            const item = dbLaporan[tahun][type][index];
+            if (!item) return;
 
+            let updatedFields = {};
             if (type === 'kp') {
-                dbLaporan[tahun].kp[index].gol_baru = document.getElementById('editGolBaru').value;
-                dbLaporan[tahun].kp[index].status = document.getElementById('editStatusKP').value;
+                updatedFields = {
+                    gol_baru: document.getElementById('editGolBaru').value.trim(),
+                    status: document.getElementById('editStatusKP').value
+                };
             } else {
-                dbLaporan[tahun].penghargaan[index].jenis = document.getElementById('editJenisPenghargaan').value;
-                dbLaporan[tahun].penghargaan[index].status = document.getElementById('editStatusPenghargaan').value;
+                updatedFields = {
+                    jenis: document.getElementById('editJenisPenghargaan').value.trim(),
+                    status: document.getElementById('editStatusPenghargaan').value
+                };
+            }
+
+            let query = sb.from("laporan_rekap").update(updatedFields);
+            if (item.id !== undefined && item.id !== null) {
+                query = query.eq("id", item.id);
+            } else {
+                query = query.eq("tahun", tahun).eq("kategori", type).eq("nip", item.nip).eq("nama", item.nama);
+            }
+
+            const { error } = await query;
+            if (error) {
+                alert("Gagal mengupdate laporan di Supabase: " + error.message);
+                return;
             }
 
             closeEditModal();
-            renderLaporan(tahun);
+            await loadLaporanFromSupabase(tahun);
         }
 
         function exportPDF() {
@@ -769,7 +937,7 @@
 
         function exportExcel() {
             const tahun = document.getElementById('periodeFilter').value;
-            const currentData = dbLaporan[tahun];
+            const currentData = dbLaporan[tahun] || { kp: [], penghargaan: [] };
 
             let dataExcel = [
                 ["REKAPITULASI KENAIKAN PANGKAT (KP) - TAHUN " + tahun],
@@ -783,7 +951,7 @@
             dataExcel.push(["REKAPITULASI USULAN TANDA KEHORMATAN / PENGHARGAAN - TAHUN " + tahun]);
             dataExcel.push(["No", "NIP", "Nama Pegawai", "Jenis Penghargaan", "Masa Kerja", "Tahun Usulan", "Status Usulan"]);
             currentData.penghargaan.forEach((item, i) => {
-                dataExcel.push([i + 1, item.nip, item.nama, item.jenis, item.masa_kerja, item.tahun, item.status]);
+                dataExcel.push([i + 1, item.nip, item.nama, item.jenis, item.masa_kerja, item.tahun || tahun, item.status]);
             });
 
             const wb = XLSX.utils.book_new();
@@ -795,7 +963,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const initialYear = document.getElementById('periodeFilter').value;
-            renderLaporan(initialYear);
+            loadLaporanFromSupabase(initialYear);
         });
     </script>
 </body>
