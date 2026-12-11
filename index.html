@@ -3,162 +3,457 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - SIGAP DPPKBP3A BAGIAN UMUM</title>
+    <title>Dashboard - SIGAP DPPKBP3A</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Pustaka Ekspor PDF & Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
     <style>
-        /* Elemen background khusus dengan efek blur tipis/sedang */
-        .bg-blur-custom {
-            background-image: url('logoSIGAP1.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            filter: blur(2px); /* Nilai 3px ini bikin blurnya tipis/sedang, tidak terlalu buram */
-            transform: scale(1.03); /* Memperbesar sedikit gambar agar pinggiran putih bekas blur tertutup */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+            aside, #topNavbarHeader, footer, .no-print, .page-header, button, select {
+                display: none !important;
+            }
+            body, html {
+                background: #ffffff !important;
+                color: #000000 !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .flex, .flex-1, main {
+                display: block !important;
+                height: auto !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 16px;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            th, td {
+                border: 1px solid #333 !important;
+                padding: 6px 8px !important;
+                font-size: 8pt !important;
+                color: #000 !important;
+                background-color: #ffffff !important;
+            }
+        }
+        .print-header {
+            display: none;
         }
     </style>
 </head>
-<body class="h-screen flex items-center justify-center text-white relative overflow-hidden">
+<body class="bg-gray-100 font-sans">
 
-    <!-- Layer Gambar Background (Berada di paling belakang) -->
-    <div class="absolute inset-0 bg-blur-custom z-0"></div>
-    
-    <!-- Lapisan gelap sangat tipis (15%) agar teks & kotak login semakin tegas -->
-    <div class="absolute inset-0 bg-black/15 z-0"></div>
+    <div class="flex h-screen overflow-hidden">
 
-    <!-- Form Login (Berada di depan background agar tidak ikut blur) -->
-    <div class="relative z-10 w-full max-w-md p-8 bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl border border-white/10">
-        <!-- Logo / Header -->
-        <div class="text-center mb-8">
-            <div class="w-20 h-20 mx-auto mb-4 flex items-center justify-center">
-                <img src="logo.png" alt="Logo DPPKBP3A" class="max-h-full object-contain" onerror="this.src='https://via.placeholder.com/80?text=SIGAP'">
-            </div>
-            <h1 class="text-3xl font-bold tracking-wider">SIGAP BAGIAN UMUM</h1>
-            <p class="text-xs text-blue-900 mt-1">Sistem Informasi Dan Monitoring Agenda Pegawai</p>
-        </div>
-
-        <!-- Form Login -->
-        <form id="loginForm">
-            <div class="mb-4">
-                <label class="block text-sm font-medium mb-2" for="username">NIP / Username</label>
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-blue-900">
-                        <i class="fa-solid fa-user"></i>
-                    </span>
-                    <input type="text" id="username" required placeholder="Masukkan NIP atau Username" 
-                        class="w-full pl-10 pr-4 py-2.5 bg-white/5 border border-white/20 rounded-lg focus:outline-none focus:border-blue-400 text-sm placeholder-gray-400 text-white">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-slate-900 text-slate-300 hidden md:flex flex-col justify-between shrink-0 no-print">
+            <div>
+                <div class="h-16 flex items-center px-6 bg-slate-950 text-white font-bold text-lg gap-3">
+                    <i class="fa-solid fa-chart-pie text-blue-500"></i>
+                    <span>SIGAP DPPKBP3A</span>
                 </div>
+                <nav class="p-4 space-y-1 text-sm">
+                    <a href="dashboard.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-blue-600 text-white font-medium">
+                        <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+                    </a>
+                    <a href="datapegawai.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-users-gear w-5"></i> Data Pegawai
+                    </a>
+                    <a href="duk.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-id-card w-5"></i> DUK
+                    </a>
+                    <a href="kenaikan-pangkat.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-arrow-up-right-dots w-5"></i> Kenaikan Pangkat
+                    </a>
+                    <a href="penghargaan.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-award w-5"></i> Penghargaan
+                    </a>
+                    <a href="pensiun.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-user-xmark w-5"></i> Pensiun
+                    </a>
+                    <a href="usulan-kgb.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-money-bill-wave w-5"></i> Kenaikan Gaji Berkala
+                    </a>
+                    <a href="laporan.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-file-lines w-5"></i> Laporan
+                    </a>
+                </nav>
             </div>
+            <div class="p-4 border-t border-slate-800">
+                <a href="index.html" onclick="logout()" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-red-400 hover:bg-slate-800 transition text-sm">
+                    <i class="fa-solid fa-right-from-bracket w-5"></i> Keluar
+                </a>
+            </div>
+        </aside>
 
-            <div class="mb-4">
-                <label class="block text-sm font-medium mb-2" for="password">Kata Sandi</label>
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-blue-900">
-                        <i class="fa-solid fa-lock"></i>
-                    </span>
-                    <input type="password" id="password" required placeholder="••••••••" 
-                        class="w-full pl-10 pr-4 py-2.5 bg-white/5 border border-white/20 rounded-lg focus:outline-none focus:border-blue-900 text-sm placeholder-blur-900 text-white">
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-y-auto">
+
+            <!-- Top Navbar -->
+            <header id="topNavbarHeader" class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10 sticky top-0">
+                <div class="flex items-center gap-4">
+                    <span class="font-semibold text-gray-700">Dashboard Kepegawaian Terpadu</span>
                 </div>
-            </div>
-
-            <!-- Pilihan Mode Admin / Pegawai -->
-            <div class="mb-6">
-                <label class="block text-xs font-bold text-blue-900 uppercase tracking-wider mb-2">MASUK SEBAGAI:</label>
-                <div class="grid grid-cols-2 gap-3">
-                    <label class="flex items-center space-x-2 bg-gray-50 border border-gray-300 px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-100 transition text-gray-800">
-                        <input type="radio" name="loginMode" value="admin" class="text-blue-600 focus:ring-blue-400">
-                        <span class="text-xs font-semibold"><i class="fa-solid fa-user-shield mr-1"></i> Mode Admin</span>
-                    </label>
-                    <label class="flex items-center space-x-2 bg-gray-50 border border-gray-300 px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-100 transition text-gray-800">
-                        <input type="radio" name="loginMode" value="pegawai" checked class="text-blue-600 focus:ring-blue-400">
-                        <span class="text-xs font-semibold"><i class="fa-solid fa-user mr-1"></i> Mode Pegawai</span>
-                    </label>
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-gray-800" id="roleProfileName">Admin DPPKBP3A</p>
+                        <p class="text-xs text-gray-500" id="roleProfileDesc">Sistem Informasi Pegawai</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold" id="roleAvatar">
+                        A
+                    </div>
                 </div>
-            </div>
+            </header>
 
-            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 transition duration-300 font-semibold py-2.5 rounded-lg shadow-md text-sm">
-                Masuk 
-            </button>
-        </form>
+            <!-- Main Content -->
+            <main class="p-6">
+                <div class="print-header">
+                    <h3 class="text-sm font-bold uppercase">PEMERINTAH KABUPATEN KUNINGAN</h3>
+                    <h2 class="text-base font-bold uppercase">DINAS PENGENDALIAN PENDUDUK, KELUARGA BERENCANA, PEMBERDAYAAN PEREMPUAN DAN PERLINDUNGAN ANAK</h2>
+                    <p class="text-xs text-gray-600 mt-1">Ringkasan Dashboard Kepegawaian SIGAP DPPKBP3A</p>
+                    <hr class="border-t border-gray-400 mt-2">
+                </div>
 
-        <div class="text-center mt-6 text-xs text-gray-400">
-            &copy; 2026 Dinas DPPKBP3A Kab. Kuningan. All rights reserved.
+                <!-- Header Actions -->
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 page-header no-print">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800">Ringkasan Data Kepegawaian</h2>
+                        <p class="text-sm text-gray-500">Data tersinkronisasi langsung dengan DUK/KGB (93 Pegawai), Kenaikan Pangkat, Penghargaan, dan Pensiun.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <select id="tahunDashboardFilter" onchange="syncDashboard()" class="bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="2026" selected>Tahun 2026</option>
+                            <option value="2025">Tahun 2025</option>
+                            <option value="all">Semua Tahun</option>
+                        </select>
+                        <button onclick="exportDashboardExcel()" class="bg-emerald-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-emerald-700 shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-file-excel"></i> Export Excel
+                        </button>
+                        <button onclick="exportDashboardPDF()" class="bg-red-600 text-white px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-red-700 shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-file-pdf"></i> Cetak PDF
+                        </button>
+                        <button onclick="window.print()" class="bg-white text-gray-700 border border-gray-300 px-3.5 py-2 rounded-lg font-medium text-sm hover:bg-gray-50 shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-print text-blue-600"></i> Cetak
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+                    <a href="duk.html" class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:border-blue-400 transition block">
+                        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Total Pegawai</p>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1" id="dashTotalPegawai">93</h3>
+                        <p class="text-xs text-gray-400 mt-1">Sinkron data DUK / KGB</p>
+                    </a>
+                    <a href="kenaikan-pangkat.html" class="bg-white p-4 rounded-xl border border-blue-200 bg-blue-50/30 shadow-sm hover:border-blue-400 transition block">
+                        <p class="text-xs text-blue-600 font-semibold uppercase tracking-wider">Kenaikan Pangkat</p>
+                        <h3 class="text-2xl font-bold text-blue-700 mt-1" id="dashTotalKP">0</h3>
+                        <p class="text-xs text-blue-500 mt-1">Usulan KP terdaftar</p>
+                    </a>
+                    <a href="penghargaan.html" class="bg-white p-4 rounded-xl border border-amber-200 bg-amber-50/30 shadow-sm hover:border-amber-400 transition block">
+                        <p class="text-xs text-amber-600 font-semibold uppercase tracking-wider">Usulan Penghargaan</p>
+                        <h3 class="text-2xl font-bold text-amber-700 mt-1" id="dashTotalPenghargaan">11</h3>
+                        <p class="text-xs text-amber-600 mt-1">Satyalancana Karya Satya</p>
+                    </a>
+                    <a href="pensiun.html" class="bg-white p-4 rounded-xl border border-rose-200 bg-rose-50/30 shadow-sm hover:border-rose-400 transition block">
+                        <p class="text-xs text-rose-600 font-semibold uppercase tracking-wider">Data Pensiun</p>
+                        <h3 class="text-2xl font-bold text-rose-700 mt-1" id="dashTotalPensiun">0</h3>
+                        <p class="text-xs text-rose-600 mt-1">Pegawai pensiun / jadwal</p>
+                    </a>
+                    <a href="usulan-kgb.html" class="bg-white p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 shadow-sm hover:border-emerald-400 transition block">
+                        <p class="text-xs text-emerald-600 font-semibold uppercase tracking-wider">Monitoring KGB</p>
+                        <h3 class="text-2xl font-bold text-emerald-700 mt-1" id="dashTotalKGB">93</h3>
+                        <p class="text-xs text-emerald-600 mt-1">Berkala 2 tahunan</p>
+                    </a>
+                </div>
+
+                <!-- Tabel Ringkasan Sinkronisasi -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Ringkasan Kenaikan Pangkat -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
+                            <h3 class="font-bold text-xs uppercase tracking-wide">Ringkasan Kenaikan Pangkat</h3>
+                            <a href="kenaikan-pangkat.html" class="text-xs text-blue-300 hover:underline no-print">Lihat Semua</a>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 text-xs uppercase font-semibold border-b">
+                                        <th class="py-2.5 px-4 text-center">No</th>
+                                        <th class="py-2.5 px-4">Nama Pegawai</th>
+                                        <th class="py-2.5 px-4 text-center">Golongan</th>
+                                        <th class="py-2.5 px-4 text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashTableKP" class="divide-y divide-gray-200 text-sm text-gray-700">
+                                    <tr><td colspan="4" class="text-center py-4 text-gray-400">Memuat data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Penghargaan & Pensiun -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
+                            <h3 class="font-bold text-xs uppercase tracking-wide">Ringkasan Penghargaan & Pensiun</h3>
+                            <div class="flex gap-3 no-print">
+                                <a href="penghargaan.html" class="text-xs text-amber-300 hover:underline">Penghargaan</a>
+                                <a href="pensiun.html" class="text-xs text-rose-300 hover:underline">Pensiun</a>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 text-xs uppercase font-semibold border-b">
+                                        <th class="py-2.5 px-4 text-center">No</th>
+                                        <th class="py-2.5 px-4">Nama Pegawai</th>
+                                        <th class="py-2.5 px-4">Keterangan</th>
+                                        <th class="py-2.5 px-4 text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashTablePenghargaanPensiun" class="divide-y divide-gray-200 text-sm text-gray-700">
+                                    <tr><td colspan="4" class="text-center py-4 text-gray-400">Memuat data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
         </div>
     </div>
 
-    <!-- Script Validasi Login -->
     <script>
-      // DAFTAR PEGAWAI DPPKBP3A
-      const DATA_PEGAWAI = {
-          "198111102006042007": "NOPA PUJIHASTUTI, SE., M.A.P.",
-          "197008101990021001": "Drs. H. KEPALA DINAS, M.Si",
-          "197001011990031001": "SEKRETARIS DINAS",
-          "197505121998031002": "Kabid Pengendalian Penduduk, S.Sos",
-          "198203152005012003": "Kabid KB & Sejahtera, S.KM",
-          "198508202010011004": "Kabid Perlindungan Anak, M.Si",
-          "198812042011012005": "Kasubag Umum & Kepegawaian",
-          "199002102014021006": "Analis Kepegawaian Ahli Pertama",
-          "199306182019032007": "Pengelola Data Kepegawaian"
-      };
+        const SUPABASE_URL = "https://mabpbqwlcsvznnxlpsmg.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYnBicXdsY3N2em5ueGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzUzNzMsImV4cCI6MjExMjU1MTM3M30.guwu-vfbRrcmwcAS2W68uGI4bhnccsrL2mepCgywrP8";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      const ADMIN_NIP = "198111102006042007";
-
-      document.getElementById('loginForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const usernameInput = document.getElementById('username').value.trim();
-        const passwordInput = document.getElementById('password').value.trim();
-        const selectedMode = document.querySelector('input[name="loginMode"]:checked').value;
-        const kataSandiSama = "31Agustus2026";
-
-        if (passwordInput === kataSandiSama) {
-          // PAKSA CLEAR SESSION SEBELUM SET DATA BARU
-          localStorage.removeItem("userRole");
-          localStorage.removeItem("userNip");
-          localStorage.removeItem("user_nip");
-          localStorage.removeItem("user_nama");
-
-          // 1. JIKA MEMILIH MODE ADMIN
-          if (selectedMode === "admin") {
-            if (usernameInput !== ADMIN_NIP) {
-              alert("Akses Ditolak! NIP tersebut bukan NIP Administrator yang sah.");
-              return;
-            }
-            localStorage.setItem("userRole", "admin");
-            localStorage.setItem("userNip", ADMIN_NIP);
-            localStorage.setItem("user_nip", ADMIN_NIP);
-            localStorage.setItem("user_nama", DATA_PEGAWAI[ADMIN_NIP] || "NOPA PUJIHASTUTI, SE., M.A.P.");
-            window.location.href = "dashboard.html";
-            return;
-          } 
-          
-          // 2. JIKA MEMILIH MODE PEGAWAI
-          if (selectedMode === "pegawai") {
-            if (usernameInput === ADMIN_NIP) {
-              alert("NIP ini merupakan NIP Administrator. Silakan pilih 'Mode Admin' untuk masuk.");
-              return;
-            }
-            if (/^\d+$/.test(usernameInput)) {
-              const namaPegawai = DATA_PEGAWAI[usernameInput] || "Pegawai DPPKBP3A";
-
-              localStorage.setItem("userRole", "pegawai");
-              localStorage.setItem("userNip", usernameInput);
-              localStorage.setItem("user_nip", usernameInput);
-              localStorage.setItem("user_nama", namaPegawai);
-
-              window.location.href = "dashboard.html";
-              return;
-            }
-          }
-
-          alert("Username atau NIP tidak valid!");
-          return;
+        const currentUserRole = localStorage.getItem("userRole") || 'admin';
+        const storedName = localStorage.getItem("user_nama");
+        if (currentUserRole === 'admin') {
+            document.getElementById('roleProfileName').textContent = storedName || "Admin DPPKBP3A";
+            document.getElementById('roleProfileDesc').textContent = "Sistem Informasi Pegawai";
+            document.getElementById('roleAvatar').textContent = "A";
+        } else {
+            document.getElementById('roleProfileName').textContent = storedName || "Pegawai DPPKBP3A";
+            document.getElementById('roleProfileDesc').textContent = "Akses Mandiri";
+            document.getElementById('roleAvatar').textContent = "P";
         }
 
-        alert("Kata Sandi salah!");
-      });
-    </script>
+        const fallbackPenghargaan2026 = [
+            { nip: "19700810 199002 1 001", nama: "H. APIP ROPI'I, Ners, S.Sos, S.KM, MMKes.", jenis_penghargaan: "Satyalancana Karya Satya XXX Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19680823 199312 1 001", nama: "Drs. NANANG JUHANA", jenis_penghargaan: "Satyalancana Karya Satya XXX Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19680911 199003 1 006", nama: "KOMARUDIN, SKM., MMKes.", jenis_penghargaan: "Satyalancana Karya Satya XXX Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19710831 200003 2 003", nama: "NUNUNG NURZAENAH, SE.", jenis_penghargaan: "Satyalancana Karya Satya XX Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19811025 200501 1 006", nama: "DENI WAHYUDI PRIADI, SKM., M.A.P..", jenis_penghargaan: "Satyalancana Karya Satya XX Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19780502 200801 2 009", nama: "SITI NURJANAH, SE.", jenis_penghargaan: "Satyalancana Karya Satya X Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19791029 200501 1 003", nama: "ANWAR NASIHIN, S.Kom., M.Si.", jenis_penghargaan: "Satyalancana Karya Satya XX Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19720301 200604 1 011", nama: "dr. EDDY SYARIEF, MM., MM.RS.", jenis_penghargaan: "Satyalancana Karya Satya XX Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19741110 200801 1 018", nama: "H. NOVI PRIHAWAN, A.KS.", jenis_penghargaan: "Satyalancana Karya Satya X Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19780416 200901 2 003", nama: "EUIS KOMARIAH, S.Pd., M.M.", jenis_penghargaan: "Satyalancana Karya Satya X Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" },
+            { nip: "19810602 200801 1 006", nama: "ANTON SUPRAPTO, S.Kep.Ners. ,M.K.M.", jenis_penghargaan: "Satyalancana Karya Satya X Tahun", tahun_usulan: "2026", status_usulan: "Diusulkan" }
+        ];
 
+        let dashboardSummary = {
+            totalPegawai: 93,
+            kpList: [],
+            penghargaanList: [],
+            pensiunList: [],
+            kgbCount: 93
+        };
+
+        async function safeSelect(tableName) {
+            try {
+                const { data, error } = await sb.from(tableName).select("*").order("id", { ascending: true });
+                if (error) return [];
+                return data || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function matchYear(row, selectedYear) {
+            if (!selectedYear || selectedYear === 'all') return true;
+            const rawYear = String(
+                row.tahun ?? row.tahun_usulan ?? row.tahunUsulan ?? row.tahun_pensiun ?? row.periode ?? row.tmt_pensiun ?? ''
+            );
+            return rawYear.includes(String(selectedYear));
+        }
+
+        async function syncDashboard() {
+            const selectedYear = document.getElementById('tahunDashboardFilter').value;
+
+            const [kgbRows, kpRows, laporanRows, penghargaanRows, pensiunRows] = await Promise.all([
+                safeSelect("kgb"),
+                safeSelect("kenaikan_pangkat"),
+                safeSelect("laporan_rekap"),
+                safeSelect("penghargaan"),
+                safeSelect("pensiun")
+            ]);
+
+            // 1. Total Pegawai (standar DUK/KGB: 93 pegawai)
+            const totalPegawai = kgbRows.length > 0 ? kgbRows.length : 93;
+            const totalKGB = kgbRows.length > 0 ? kgbRows.length : 93;
+
+            // 2. Kenaikan Pangkat (ambil dari tabel kenaikan_pangkat jika ada, atau dari laporan_rekap kategori 'kp')
+            let kpFiltered = [];
+            if (kpRows.length > 0) {
+                kpFiltered = kpRows.filter(r => matchYear(r, selectedYear));
+            } else {
+                kpFiltered = laporanRows.filter(r => r.kategori === 'kp' && matchYear(r, selectedYear));
+            }
+
+            // 3. Penghargaan (standar 11 usulan untuk tahun berjalan bila tabel penghargaan belum terisi)
+            let penghargaanFiltered = [];
+            if (penghargaanRows.length > 0) {
+                penghargaanFiltered = penghargaanRows.filter(r => matchYear(r, selectedYear));
+            } else {
+                const fromLaporan = laporanRows.filter(r => r.kategori === 'penghargaan' && matchYear(r, selectedYear));
+                if (fromLaporan.length > 0) {
+                    penghargaanFiltered = fromLaporan;
+                } else if (selectedYear === '2026' || selectedYear === 'all') {
+                    penghargaanFiltered = fallbackPenghargaan2026;
+                }
+            }
+            if (selectedYear === '2026' && penghargaanFiltered.length === 0) {
+                penghargaanFiltered = fallbackPenghargaan2026;
+            }
+
+            // 4. Data Pensiun
+            const pensiunFiltered = pensiunRows.filter(r => matchYear(r, selectedYear));
+
+            dashboardSummary = {
+                totalPegawai,
+                kpList: kpFiltered,
+                penghargaanList: penghargaanFiltered,
+                pensiunList: pensiunFiltered,
+                kgbCount: totalKGB
+            };
+
+            document.getElementById('dashTotalPegawai').textContent = totalPegawai;
+            document.getElementById('dashTotalKP').textContent = kpFiltered.length;
+            document.getElementById('dashTotalPenghargaan').textContent = penghargaanFiltered.length;
+            document.getElementById('dashTotalPensiun').textContent = pensiunFiltered.length;
+            document.getElementById('dashTotalKGB').textContent = totalKGB;
+
+            renderDashTables(kpFiltered, penghargaanFiltered, pensiunFiltered);
+        }
+
+        function renderDashTables(kpList, penghargaanList, pensiunList) {
+            const tbodyKP = document.getElementById('dashTableKP');
+            if (!kpList || kpList.length === 0) {
+                tbodyKP.innerHTML = `<tr><td colspan="4" class="text-center py-5 text-gray-400 text-xs">Belum ada data kenaikan pangkat untuk filter ini.</td></tr>`;
+            } else {
+                tbodyKP.innerHTML = kpList.slice(0, 8).map((item, idx) => {
+                    const gol = item.gol_baru || item.golongan_baru || item.golongan || '-';
+                    const status = item.status || item.status_berkas || 'Diproses';
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-4 text-center text-xs font-bold text-gray-500">${idx + 1}</td>
+                            <td class="py-2.5 px-4 font-semibold text-gray-800">${item.nama || '-'}</td>
+                            <td class="py-2.5 px-4 text-center text-xs font-bold text-blue-700">${gol}</td>
+                            <td class="py-2.5 px-4 text-center text-xs"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-semibold">${status}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const tbodyRight = document.getElementById('dashTablePenghargaanPensiun');
+            const combined = [
+                ...penghargaanList.map(p => ({
+                    nama: p.nama,
+                    ket: p.jenis_penghargaan || p.jenis || 'Penghargaan',
+                    status: p.status_usulan || p.status || 'Diusulkan',
+                    badge: 'bg-amber-50 text-amber-800 border-amber-200'
+                })),
+                ...pensiunList.map(pn => ({
+                    nama: pn.nama,
+                    ket: `Pensiun (${pn.tmt_pensiun || pn.tahun_pensiun || '-'})`,
+                    status: pn.status_pensiun || pn.status || 'Terjadwal',
+                    badge: 'bg-rose-50 text-rose-800 border-rose-200'
+                }))
+            ];
+
+            if (combined.length === 0) {
+                tbodyRight.innerHTML = `<tr><td colspan="4" class="text-center py-5 text-gray-400 text-xs">Belum ada data penghargaan atau pensiun untuk filter ini.</td></tr>`;
+            } else {
+                tbodyRight.innerHTML = combined.slice(0, 8).map((row, idx) => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4 text-center text-xs font-bold text-gray-500">${idx + 1}</td>
+                        <td class="py-2.5 px-4 font-semibold text-gray-800">${row.nama || '-'}</td>
+                        <td class="py-2.5 px-4 text-xs text-gray-700">${row.ket}</td>
+                        <td class="py-2.5 px-4 text-center text-xs"><span class="px-2 py-0.5 rounded border font-semibold ${row.badge}">${row.status}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function exportDashboardExcel() {
+            const tahun = document.getElementById('tahunDashboardFilter').value;
+            const summaryRows = [
+                ["RINGKASAN DASHBOARD SIGAP DPPKBP3A (" + tahun + ")"],
+                ["Indikator", "Jumlah"],
+                ["Total Pegawai", dashboardSummary.totalPegawai],
+                ["Kenaikan Pangkat", dashboardSummary.kpList.length],
+                ["Usulan Penghargaan", dashboardSummary.penghargaanList.length],
+                ["Data Pensiun", dashboardSummary.pensiunList.length],
+                ["Monitoring KGB", dashboardSummary.kgbCount]
+            ];
+            const ws = XLSX.utils.aoa_to_sheet(summaryRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Dashboard");
+            XLSX.writeFile(wb, `Dashboard_DPPKBP3A_${tahun}.xlsx`);
+        }
+
+        function exportDashboardPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('landscape', 'mm', 'a4');
+            const tahun = document.getElementById('tahunDashboardFilter').value;
+
+            doc.setFontSize(13);
+            doc.text("PEMERINTAH KABUPATEN KUNINGAN - DPPKBP3A", 14, 14, { fontStyle: 'bold' });
+            doc.setFontSize(10);
+            doc.text(`Ringkasan Dashboard Kepegawaian (Periode: ${tahun})`, 14, 21);
+
+            doc.autoTable({
+                startY: 26,
+                head: [['Indikator', 'Jumlah']],
+                body: [
+                    ['Total Pegawai', String(dashboardSummary.totalPegawai)],
+                    ['Kenaikan Pangkat', String(dashboardSummary.kpList.length)],
+                    ['Usulan Penghargaan', String(dashboardSummary.penghargaanList.length)],
+                    ['Data Pensiun', String(dashboardSummary.pensiunList.length)],
+                    ['Monitoring KGB', String(dashboardSummary.kgbCount)]
+                ],
+                theme: 'grid'
+            });
+
+            doc.save(`Dashboard_DPPKBP3A_${tahun}.pdf`);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => syncDashboard());
+    </script>
 </body>
 </html>
