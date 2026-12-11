@@ -24,9 +24,10 @@
                 margin: 10mm;
             }
 
-            /* Sembunyikan semua elemen UI, navigasi, header web, tombol, modal, filter, statistik, dan kolom aksi */
+            /* Sembunyikan semua elemen UI, navbar atas, nama/NIP, avatar, tombol, modal, filter, statistik, dan kolom aksi */
             aside,
             header,
+            header *,
             .no-print,
             #editModal,
             #addModal,
@@ -34,6 +35,8 @@
             .khusus-admin,
             .filter-container,
             .stat-cards,
+            #userNama,
+            #userNip,
             #userAvatar,
             #dataCount,
             #searchInput,
@@ -45,12 +48,6 @@
 
             /* Sembunyikan semua elemen di dalam <main> KECUALI kop cetak (.print-header) dan tabel (#dukTable) */
             main > *:not(.print-header):not(.bg-white) {
-                display: none !important;
-            }
-
-            /* Sembunyikan tulisan "Menampilkan ... Pegawai" dan info di atas tabel */
-            .filter-container,
-            .filter-container * {
                 display: none !important;
             }
 
