@@ -377,7 +377,7 @@
     <script>
         // Konfigurasi Supabase Project Kamu
         const SUPABASE_URL = "https://mabpbqwlcsvznnxlpsmg.supabase.co";
-        const SUPABASE_KEY = "sb_publishable_oXcp2JuVmc57FO4UvfPO9A_MZikUPOw";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYnBicXdsY3N2em5ueGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzUzNzMsImV4cCI6MjExMjU1MTM3M30.guwu-vfbRrcmwcAS2W68uGI4bhnccsrL2mepCgywrP8";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let currentUserRole = localStorage.getItem("userRole") || 'admin';
@@ -510,14 +510,14 @@
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="9" class="text-center py-8 text-red-500">
-                            Gagal memuat data dari Supabase. Cek koneksi atau nama tabel <b>duk</b>.
+                            Gagal memuat data dari Supabase: ${error.message || "Cek koneksi atau nama tabel duk."}
                         </td>
                     </tr>
                 `;
                 return;
             }
 
-            // Jika tabel duk di Supabase masih kosong, isi otomatis dengan 93 data awal
+            // Jika tabel duk di Supabase masih kosong, isi otomatis dengan data awal
             if (!data || data.length === 0) {
                 const { error: seedError } = await sb
                     .from("duk")
