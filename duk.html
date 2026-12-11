@@ -8,30 +8,18 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- Library untuk Export PDF & Excel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <!-- Style Khusus Cetak / Print -->
+    <!-- Style Khusus Cetak / Print (Hanya Judul & Tabel, Multi-Halaman) -->
     <style>
         @media print {
-            @page {
-                size: A4 landscape;
-                margin: 10mm;
-            }
-
-            /* Sembunyikan semua elemen navigasi, sidebar, header web, tombol, modal, filter, statistik, dan kolom aksi */
-            aside, 
-            header, 
-            .no-print, 
-            #editModal, 
-            #addModal, 
-            .col-aksi, 
-            .stat-cards,
-            .filter-container,
-            .flex > div:first-child,
-            div[class*="flex flex-col md:flex-row md:items-center md:justify-between"] {
+            aside, header, .no-print, #editModal, #addModal, .col-aksi, .filter-container, .stat-cards, form {
                 display: none !important;
             }
 
@@ -40,8 +28,6 @@
                 color: #000 !important;
                 height: auto !important;
                 overflow: visible !important;
-                margin: 0 !important;
-                padding: 0 !important;
             }
 
             .flex, .flex-1, main {
@@ -55,7 +41,6 @@
             .bg-white, .shadow-sm, .border {
                 border: none !important;
                 box-shadow: none !important;
-                background: transparent !important;
             }
 
             table {
@@ -73,7 +58,6 @@
                 border: 1px solid #cbd5e1 !important;
                 padding: 6px 8px !important;
                 font-size: 11px !important;
-                color: #000 !important;
             }
 
             thead {
@@ -90,7 +74,7 @@
             .print-header {
                 display: block !important;
                 text-align: center;
-                margin-bottom: 15px !important;
+                margin-bottom: 20px;
             }
         }
 
@@ -151,6 +135,7 @@
                 </a>
             </div>
         </aside>
+
         <!-- Main Content Area -->
         <div class="flex-1 flex flex-col overflow-y-auto main-content">
             
@@ -175,11 +160,10 @@
 
             <!-- Content DUK -->
             <main class="p-4 md:p-6">
-                <!-- Header khusus saat hasil cetak -->
+                <!-- Header khusus saat hasil cetak (Hanya Judul dan Instansi) -->
                 <div class="print-header">
-                    <h3 class="text-base font-bold uppercase">PEMERINTAH KABUPATEN KUNINGAN</h3>
-                    <h2 class="text-lg font-bold uppercase">DAFTAR URUT KEPANGKATAN (DUK) DPPKBP3A</h2>
-                    <p class="text-xs">Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak</p>
+                    <h1 class="text-xl font-bold uppercase">DAFTAR URUT KEPANGKATAN (DUK) DPPKBP3A</h1>
+                    <p class="text-sm">Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak</p>
                     <hr class="my-2 border-black">
                 </div>
 
@@ -187,7 +171,7 @@
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 no-print">
                     <div>
                         <h2 class="text-xl font-bold text-gray-800">Daftar Urut Kepangkatan Pegawai</h2>
-                        <p class="text-sm text-gray-500">Master data urutan hierarki Aparatur Sipil Negara di lingkungan DPPKBP3A.</p>
+                        <p class="text-sm text-gray-500">Master data urutan hierarki Aparatur Sipil Negara di lingkungan DPPKBP3A (Tersimpan di Supabase).</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 no-print">
                         <!-- Tombol Tambah DUK (Khusus Admin) -->
@@ -266,6 +250,12 @@
                                 </tr>
                             </thead>
                             <tbody id="dukTableBody" class="divide-y divide-gray-200 text-sm text-gray-700">
+                                <tr>
+                                    <td colspan="9" class="text-center py-8 text-gray-400">
+                                        <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i>
+                                        Memuat data DUK dari Supabase...
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -334,7 +324,7 @@
                 <button onclick="closeEditModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto text-sm">
-                <input type="hidden" id="editIndex">
+                <input type="hidden" id="editId">
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Pegawai</label>
                     <input type="text" id="editNama" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2">
@@ -385,7 +375,11 @@
     </div>
 
     <script>
-        // Ambil role dari localStorage (mengikuti akun login)
+        // Konfigurasi Supabase Project Kamu
+        const SUPABASE_URL = "https://mabpbqwlcsvznnxlpsmg.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_oXcp2JuVmc57FO4UvfPO9A_MZikUPOw";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         let currentUserRole = localStorage.getItem("userRole") || 'admin';
         const storedName = localStorage.getItem("user_nama");
         const storedNip = localStorage.getItem("userNip") || localStorage.getItem("user_nip");
@@ -404,8 +398,8 @@
             if(elAvatar) elAvatar.innerText = "P";
         }
 
-        // Data DUK Pegawai lengkap 93 data dari Excel Master DUK DPPKBP3A
-        let dataDUK = JSON.parse(localStorage.getItem('dukPegawaiList')) || [
+        // Data awal (seed) DUK Pegawai DPPKBP3A jika tabel Supabase masih kosong
+        const seedDUK = [
             { no: 1, nip: "19700810 199002 1 001", nama: "H. APIP ROPI'I, Ners, S.Sos, S.KM, MMKes.", pangkat: "Pembina Tk.I", gol: "IV/b", tmt_pangkat: "2026-03-01", jabatan: "Kepala Dinas", mk: "36,06 th", pendidikan: "Magister Kesehatan (S.2)", usia: "56" },
             { no: 2, nip: "19720301 200604 1 011", nama: "dr. EDDY SYARIEF, MM., MM.RS.", pangkat: "Pembina Tk.I", gol: "IV/b", tmt_pangkat: "2024-02-01", jabatan: "Sekretaris Dinas", mk: "20,04 Th", pendidikan: "Magister Manajemen Sumber Daya Manusia (S.2)", usia: "54" },
             { no: 3, nip: "19791029 200501 1 003", nama: "ANWAR NASIHIN, S.Kom., M.Si.", pangkat: "Pembina", gol: "IV/a", tmt_pangkat: "2022-04-01", jabatan: "Kepala Bidang Keluarga Sejahtera", mk: "21,07 Th", pendidikan: "Magister Administrasi Publik (S.2)", usia: "46" },
@@ -501,10 +495,54 @@
             { no: 93, nip: "19870511 202521 1 088", nama: "INDRA SURYA MANGGALA", pangkat: "PPPK", gol: "NON", tmt_pangkat: "2025-03-01", jabatan: "Operator Layanan Operasional", mk: "1,02 Th", pendidikan: "SLTA / Sederajat (SLTA)", usia: "39" }
         ];
 
-        let currentFilteredData = [...dataDUK];
+        let dataDUK = [];
+        let currentFilteredData = [];
 
-        function simpanKeLocal() {
-            localStorage.setItem('dukPegawaiList', JSON.stringify(dataDUK));
+        async function loadDUKFromSupabase() {
+            const tbody = document.getElementById("dukTableBody");
+            const { data, error } = await sb
+                .from("duk")
+                .select("*")
+                .order("id", { ascending: true });
+
+            if (error) {
+                console.error("Error load DUK:", error);
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center py-8 text-red-500">
+                            Gagal memuat data dari Supabase. Cek koneksi atau nama tabel <b>duk</b>.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Jika tabel duk di Supabase masih kosong, isi otomatis dengan 93 data awal
+            if (!data || data.length === 0) {
+                const { error: seedError } = await sb
+                    .from("duk")
+                    .upsert(seedDUK, { onConflict: "nip" });
+
+                if (seedError) {
+                    console.error("Error seed DUK:", seedError);
+                    dataDUK = [...seedDUK];
+                    currentFilteredData = [...dataDUK];
+                    renderTable(currentFilteredData);
+                    return;
+                }
+
+                const { data: seededData } = await sb
+                    .from("duk")
+                    .select("*")
+                    .order("id", { ascending: true });
+
+                dataDUK = seededData || [...seedDUK];
+            } else {
+                dataDUK = data;
+            }
+
+            currentFilteredData = [...dataDUK];
+            renderTable(currentFilteredData);
         }
 
         function formatDate(dateString) {
@@ -521,7 +559,6 @@
             if(!tbody) return;
             tbody.innerHTML = "";
 
-            // Kontrol Visibilitas Kolom & Tombol Admin
             const adminCols = document.querySelectorAll('.khusus-admin');
             const btnTambah = document.getElementById('btnTambahDuk');
 
@@ -536,10 +573,9 @@
                 if(btnTambah) btnTambah.classList.add('hidden');
             }
 
-            // Hitung Statistik
             let total = dataDUK.length;
-            let gol4 = dataDUK.filter(d => d.gol.startsWith("IV")).length;
-            let gol3 = dataDUK.filter(d => d.gol.startsWith("III")).length;
+            let gol4 = dataDUK.filter(d => (d.gol || "").startsWith("IV")).length;
+            let gol3 = dataDUK.filter(d => (d.gol || "").startsWith("III")).length;
             let gol2 = total - gol4 - gol3;
 
             document.getElementById("statTotal").innerText = total;
@@ -562,18 +598,16 @@
             }
 
             data.forEach((item, index) => {
-                const realIndex = dataDUK.findIndex(d => d.nip === item.nip);
-                
                 const tr = document.createElement("tr");
                 tr.className = "hover:bg-gray-50 transition";
                 
                 let aksiHtml = currentUserRole === 'admin' ? `
-                    <td class="py-3 px-4 text-center col-aksi khusus-admin">
-                        <button onclick="openEditModal(${realIndex})" class="bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1 rounded-md text-xs font-medium transition flex items-center gap-1 mx-auto">
+                    <td class="py-3 px-4 text-center khusus-admin">
+                        <button onclick="openEditModal('${item.id}')" class="bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1 rounded-md text-xs font-medium transition flex items-center gap-1 mx-auto">
                             <i class="fa-solid fa-pen-to-square"></i> Edit
                         </button>
                     </td>
-                ` : `<td class="py-3 px-4 text-center col-aksi khusus-admin hidden"></td>`;
+                ` : `<td class="py-3 px-4 text-center khusus-admin hidden"></td>`;
 
                 tr.innerHTML = `
                     <td class="py-3 px-4 text-center text-gray-600">${index + 1}</td>
@@ -604,14 +638,14 @@
             const golFilter = document.getElementById("golonganFilter").value;
 
             currentFilteredData = dataDUK.filter(item => {
-                const matchSearch = item.nama.toLowerCase().includes(keyword) || 
-                                    item.nip.toLowerCase().includes(keyword) || 
-                                    item.jabatan.toLowerCase().includes(keyword) ||
-                                    item.gol.toLowerCase().includes(keyword);
+                const matchSearch = (item.nama || "").toLowerCase().includes(keyword) || 
+                                    (item.nip || "").toLowerCase().includes(keyword) || 
+                                    (item.jabatan || "").toLowerCase().includes(keyword) ||
+                                    (item.gol || "").toLowerCase().includes(keyword);
                 
                 let matchGol = true;
                 if (golFilter !== 'all') {
-                    matchGol = item.gol.startsWith(golFilter);
+                    matchGol = (item.gol || "").startsWith(golFilter);
                 }
 
                 return matchSearch && matchGol;
@@ -634,38 +668,43 @@
             document.getElementById('addModal').classList.add('hidden');
         }
 
-        function saveNewData(e) {
+        async function saveNewData(e) {
             e.preventDefault();
             if (currentUserRole !== 'admin') return;
 
             const newItem = {
                 no: dataDUK.length + 1,
-                nama: document.getElementById('addNama').value,
-                nip: document.getElementById('addNip').value,
+                nama: document.getElementById('addNama').value.trim(),
+                nip: document.getElementById('addNip').value.trim(),
                 pangkat: "Penata Muda",
-                gol: document.getElementById('addGol').value,
+                gol: document.getElementById('addGol').value.trim(),
                 tmt_pangkat: document.getElementById('addTmt').value,
-                jabatan: document.getElementById('addJabatan').value,
-                mk: document.getElementById('addMk').value,
-                pendidikan: document.getElementById('addPendidikan').value,
-                usia: document.getElementById('addUsia').value
+                jabatan: document.getElementById('addJabatan').value.trim(),
+                mk: document.getElementById('addMk').value.trim(),
+                pendidikan: document.getElementById('addPendidikan').value.trim(),
+                usia: document.getElementById('addUsia').value.trim()
             };
 
-            dataDUK.push(newItem);
-            simpanKeLocal();
+            const { error } = await sb.from("duk").insert([newItem]);
+            if (error) {
+                alert("Gagal menyimpan ke Supabase: " + error.message);
+                return;
+            }
+
             closeAddModal();
-            currentFilteredData = [...dataDUK];
-            renderTable(currentFilteredData);
+            await loadDUKFromSupabase();
         }
 
         // Kontrol Modal Edit & Hapus
-        function openEditModal(index) {
+        function openEditModal(id) {
             if (currentUserRole !== 'admin') {
                 alert('Akses ditolak! Hanya Admin yang dapat mengedit data.');
                 return;
             }
-            const item = dataDUK[index];
-            document.getElementById("editIndex").value = index;
+            const item = dataDUK.find(d => String(d.id) === String(id));
+            if (!item) return;
+
+            document.getElementById("editId").value = item.id;
             document.getElementById("editNama").value = item.nama;
             document.getElementById("editNip").value = item.nip;
             document.getElementById("editGol").value = item.gol;
@@ -682,37 +721,46 @@
             document.getElementById("editModal").classList.add("hidden");
         }
 
-        function saveEditedData() {
+        async function saveEditedData() {
             if (currentUserRole !== 'admin') return;
-            const index = document.getElementById("editIndex").value;
-            if(index === "" || !dataDUK[index]) return;
+            const id = document.getElementById("editId").value;
+            if (!id) return;
 
-            dataDUK[index].nama = document.getElementById("editNama").value;
-            dataDUK[index].nip = document.getElementById("editNip").value;
-            dataDUK[index].gol = document.getElementById("editGol").value;
-            dataDUK[index].tmt_pangkat = document.getElementById("editTmt").value;
-            dataDUK[index].jabatan = document.getElementById("editJabatan").value;
-            dataDUK[index].mk = document.getElementById("editMk").value;
-            dataDUK[index].pendidikan = document.getElementById("editPendidikan").value;
-            dataDUK[index].usia = document.getElementById("editUsia").value;
+            const updatedFields = {
+                nama: document.getElementById("editNama").value.trim(),
+                nip: document.getElementById("editNip").value.trim(),
+                gol: document.getElementById("editGol").value.trim(),
+                tmt_pangkat: document.getElementById("editTmt").value,
+                jabatan: document.getElementById("editJabatan").value.trim(),
+                mk: document.getElementById("editMk").value.trim(),
+                pendidikan: document.getElementById("editPendidikan").value.trim(),
+                usia: document.getElementById("editUsia").value.trim()
+            };
 
-            simpanKeLocal();
+            const { error } = await sb.from("duk").update(updatedFields).eq("id", id);
+            if (error) {
+                alert("Gagal mengupdate data di Supabase: " + error.message);
+                return;
+            }
+
             closeEditModal();
-            currentFilteredData = [...dataDUK];
-            renderTable(currentFilteredData);
+            await loadDUKFromSupabase();
         }
 
-        function deleteDataDuk() {
+        async function deleteDataDuk() {
             if (currentUserRole !== 'admin') return;
-            const index = document.getElementById("editIndex").value;
-            if(index === "" || !dataDUK[index]) return;
+            const id = document.getElementById("editId").value;
+            if (!id) return;
 
-            if(confirm("Apakah Anda yakin ingin menghapus data pegawai ini dari DUK?")) {
-                dataDUK.splice(index, 1);
-                simpanKeLocal();
+            if (confirm("Apakah Anda yakin ingin menghapus data pegawai ini dari DUK?")) {
+                const { error } = await sb.from("duk").delete().eq("id", id);
+                if (error) {
+                    alert("Gagal menghapus data di Supabase: " + error.message);
+                    return;
+                }
+
                 closeEditModal();
-                currentFilteredData = [...dataDUK];
-                renderTable(currentFilteredData);
+                await loadDUKFromSupabase();
             }
         }
 
@@ -740,13 +788,8 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('landscape', 'mm', 'a4');
 
-            doc.setFontSize(12);
-            doc.text("PEMERINTAH KABUPATEN KUNINGAN", 14, 12);
             doc.setFontSize(14);
-            doc.text("DAFTAR URUT KEPANGKATAN (DUK) DPPKBP3A", 14, 18);
-            doc.setFontSize(9);
-            doc.text("Dinas Pengendalian Penduduk, Keluarga Berencana, Pemberdayaan Perempuan dan Perlindungan Anak", 14, 23);
-            doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')}`, 14, 28);
+            doc.text("DAFTAR URUT KEPANGKATAN (DUK) DPPKBP3A", 14, 15);
             
             const tableHeaders = [["NO", "NAMA & NIP PEGAWAI", "GOL/RUANG", "TMT PANGKAT", "JABATAN", "MASA KERJA", "PENDIDIKAN", "USIA"]];
             const tableRows = currentFilteredData.map((item, index) => [
@@ -763,7 +806,7 @@
             doc.autoTable({
                 head: tableHeaders,
                 body: tableRows,
-                startY: 32,
+                startY: 20,
                 styles: { fontSize: 8 },
                 headStyles: { fillColor: [15, 23, 42] },
                 showHead: 'everyPage'
@@ -773,7 +816,7 @@
         }
 
         window.onload = function() {
-            renderTable(dataDUK);
+            loadDUKFromSupabase();
         };
     </script>
 </body>
