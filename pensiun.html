@@ -7,6 +7,9 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <!-- Pustaka Ekspor PDF & Excel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -252,7 +255,12 @@
                                 </tr>
                             </thead>
                             <tbody id="pensiunTableBody" class="divide-y divide-gray-200 text-sm text-gray-700">
-                                <!-- Render via JS -->
+                                <tr>
+                                    <td colspan="8" class="text-center py-6 text-gray-400">
+                                        <i class="fa-solid fa-spinner fa-spin text-xl mb-2 block"></i>
+                                        Memuat data Pensiun dari Supabase...
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -331,6 +339,11 @@
 
     <!-- Script Utama -->
     <script>
+        // Konfigurasi Supabase Project Kamu
+        const SUPABASE_URL = "https://mabpbqwlcsvznnxlpsmg.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYnBicXdsY3N2em5ueGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzUzNzMsImV4cCI6MjExMjU1MTM3M30.guwu-vfbRrcmwcAS2W68uGI4bhnccsrL2mepCgywrP8";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         // Ambil role langsung dari localStorage (mengikuti akun login)
         let currentUserRole = localStorage.getItem("userRole") || 'pegawai';
 
@@ -446,8 +459,7 @@
             { no: 93, nip: "19870511 202521 1 088", nama: "INDRA SURYA MANGGALA", usia: "44", tmt_bup: "01-06-2045", usulan: "2044-06-01", customStatus: null }
         ];
 
-        // Muat data dari localStorage jika ada, jika belum gunakan default
-        let dataPensiun = JSON.parse(localStorage.getItem('sigap_pensiun_list')) || defaultDataPensiun;
+        let dataPensiun = [...defaultDataPensiun];
         let activeData = [...dataPensiun];
 
         const today = new Date();
@@ -459,14 +471,70 @@
         const tahunFilter = document.getElementById('tahunFilter');
         const dataCount = document.getElementById('dataCount');
 
-        function saveToLocalStorage() {
-            localStorage.setItem('sigap_pensiun_list', JSON.stringify(dataPensiun));
+        function normalizePensiunRow(row) {
+            return {
+                ...row,
+                customStatus: row.customStatus ?? row.custom_status ?? null
+            };
+        }
+
+        async function loadPensiunFromSupabase() {
+            const { data, error } = await sb
+                .from("pensiun")
+                .select("*")
+                .order("id", { ascending: true });
+
+            if (error) {
+                console.error("Error load pensiun:", error);
+                dataPensiun = [...defaultDataPensiun];
+                populateFilterYears();
+                filterData();
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                const seedPayload = defaultDataPensiun.map(item => ({
+                    no: item.no,
+                    nip: item.nip,
+                    nama: item.nama,
+                    usia: item.usia,
+                    tmt_bup: item.tmt_bup,
+                    usulan: item.usulan,
+                    custom_status: item.customStatus
+                }));
+
+                const { error: seedError } = await sb
+                    .from("pensiun")
+                    .upsert(seedPayload, { onConflict: "nip" });
+
+                if (seedError) {
+                    console.error("Error seed pensiun:", seedError);
+                    dataPensiun = [...defaultDataPensiun];
+                    populateFilterYears();
+                    filterData();
+                    return;
+                }
+
+                const { data: seededData } = await sb
+                    .from("pensiun")
+                    .select("*")
+                    .order("id", { ascending: true });
+
+                dataPensiun = seededData && seededData.length > 0
+                    ? seededData.map(normalizePensiunRow)
+                    : [...defaultDataPensiun];
+            } else {
+                dataPensiun = data.map(normalizePensiunRow);
+            }
+
+            populateFilterYears();
+            filterData();
         }
 
         function populateFilterYears() {
             const years = new Set();
             dataPensiun.forEach(item => {
-                const year = parseInt(item.tmt_bup.split('-')[2]);
+                const year = parseInt((item.tmt_bup || "").split('-')[2]);
                 if (!isNaN(year)) years.add(year);
             });
 
@@ -482,7 +550,7 @@
         }
 
         function hitungUsiaDariNIP(nipStr, defaultUsia) {
-            const cleanNip = nipStr.replace(/\s+/g, '');
+            const cleanNip = (nipStr || "").replace(/\s+/g, '');
             if (cleanNip.length >= 8) {
                 const birthYear = parseInt(cleanNip.substring(0, 4));
                 const birthMonth = parseInt(cleanNip.substring(4, 6)) - 1;
@@ -501,10 +569,11 @@
         }
 
         function getStatusText(item) {
-            const bupYear = parseInt(item.tmt_bup.split('-')[2]);
-            const usulanYear = parseInt(item.usulan.split('-')[0]);
+            const bupYear = parseInt((item.tmt_bup || "").split('-')[2]);
+            const usulanYear = parseInt((item.usulan || "").split('-')[0]);
+            const currentCustomStatus = item.customStatus ?? item.custom_status;
 
-            if (item.customStatus) return item.customStatus;
+            if (currentCustomStatus) return currentCustomStatus;
             if (bupYear < currentYear) return "Telah Pensiun";
             if (usulanYear <= currentYear && bupYear >= currentYear) return "Siap Berkas (BUP)";
             if (usulanYear === nextYear) return "Persiapan Usulan";
@@ -549,8 +618,7 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50 transition';
 
-                const bupYear = parseInt(item.tmt_bup.split('-')[2]);
-                const usulanYear = parseInt(item.usulan.split('-')[0]);
+                const bupYear = parseInt((item.tmt_bup || "").split('-')[2]);
                 const ageNum = hitungUsiaDariNIP(item.nip, item.usia);
 
                 if (bupYear - currentYear <= 2 && bupYear >= currentYear) countUrgent++;
@@ -570,14 +638,13 @@
                     statusBadge = `<span class="bg-blue-100 text-blue-800 border-blue-300 border px-2 py-0.5 rounded text-xs font-semibold">${statusText}</span>`;
                 }
 
-                // Cari index asli di array utama
-                const originalIndex = dataPensiun.findIndex(p => p.nip === item.nip);
+                const targetKey = item.id !== undefined && item.id !== null ? item.id : item.nip;
 
                 let adminActionCell = '';
                 if(currentUserRole === 'admin') {
                     adminActionCell = `
                         <td class="py-3.5 px-4 text-center admin-only-col no-print">
-                            <button onclick="openEditModal(${originalIndex})" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded text-xs font-semibold transition flex items-center gap-1 mx-auto">
+                            <button onclick="openEditModal('${encodeURIComponent(String(targetKey))}')" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded text-xs font-semibold transition flex items-center gap-1 mx-auto">
                                 <i class="fa-solid fa-pen-to-square"></i> Edit
                             </button>
                         </td>
@@ -623,44 +690,44 @@
             document.getElementById('addModal').classList.add('hidden');
         }
 
-        function saveNewPensiun(e) {
+        async function saveNewPensiun(e) {
             e.preventDefault();
             if(currentUserRole !== 'admin') return;
 
-            const nip = document.getElementById('addNip').value;
-            const nama = document.getElementById('addNama').value;
-            const usia = document.getElementById('addUsia').value;
-            const tmt_bup = document.getElementById('addTmtBup').value;
-            const usulan = document.getElementById('addUsulan').value;
-
             const newObj = {
                 no: dataPensiun.length + 1,
-                nip,
-                nama,
-                usia,
-                tmt_bup,
-                usulan,
-                customStatus: 'Mendatang'
+                nip: document.getElementById('addNip').value.trim(),
+                nama: document.getElementById('addNama').value.trim(),
+                usia: document.getElementById('addUsia').value.trim(),
+                tmt_bup: document.getElementById('addTmtBup').value.trim(),
+                usulan: document.getElementById('addUsulan').value.trim(),
+                custom_status: 'Mendatang'
             };
 
-            dataPensiun.push(newObj);
-            saveToLocalStorage();
+            const { error } = await sb.from("pensiun").insert([newObj]);
+            if (error) {
+                alert("Gagal menyimpan data pensiun ke Supabase: " + error.message);
+                return;
+            }
+
             closeAddModal();
-            populateFilterYears();
-            filterData();
+            await loadPensiunFromSupabase();
         }
 
         // Kontrol Modal Edit & Hapus Status
-        function openEditModal(index) {
+        function openEditModal(encodedKey) {
             if(currentUserRole !== 'admin') {
                 alert('Akses ditolak! Hanya Admin yang dapat mengubah data.');
                 return;
             }
-            const peg = dataPensiun[index];
-            document.getElementById('modalIndexTarget').value = index;
+            const targetKey = decodeURIComponent(encodedKey);
+            const peg = dataPensiun.find(p => String(p.id ?? p.nip) === String(targetKey));
+            if(!peg) return;
+
+            document.getElementById('modalIndexTarget').value = peg.id !== undefined && peg.id !== null ? peg.id : peg.nip;
             document.getElementById('modalNamaPegawai').textContent = `${peg.nama} (${peg.nip})`;
             
-            let currentActiveStatus = peg.customStatus || 'Siap Berkas (BUP)';
+            let currentActiveStatus = peg.customStatus ?? peg.custom_status ?? 'Siap Berkas (BUP)';
             document.getElementById('selectStatusCustom').value = currentActiveStatus;
             
             document.getElementById('editModal').classList.remove('hidden');
@@ -670,27 +737,44 @@
             document.getElementById('editModal').classList.add('hidden');
         }
 
-        function saveStatusCustom() {
-            const idx = parseInt(document.getElementById('modalIndexTarget').value);
+        async function saveStatusCustom() {
+            const targetKey = document.getElementById('modalIndexTarget').value;
+            const peg = dataPensiun.find(p => String(p.id ?? p.nip) === String(targetKey));
             const newStatus = document.getElementById('selectStatusCustom').value;
             
-            if(!isNaN(idx) && dataPensiun[idx]) {
-                dataPensiun[idx].customStatus = newStatus;
-                saveToLocalStorage();
+            if(peg) {
+                const query = peg.id !== undefined && peg.id !== null
+                    ? sb.from("pensiun").update({ custom_status: newStatus }).eq("id", peg.id)
+                    : sb.from("pensiun").update({ custom_status: newStatus }).eq("nip", peg.nip);
+
+                const { error } = await query;
+                if (error) {
+                    alert("Gagal menyimpan status pensiun ke Supabase: " + error.message);
+                    return;
+                }
+
                 closeModal();
-                filterData();
+                await loadPensiunFromSupabase();
             }
         }
 
-        function deletePensiunItem() {
-            const idx = parseInt(document.getElementById('modalIndexTarget').value);
-            if(!isNaN(idx) && dataPensiun[idx]) {
+        async function deletePensiunItem() {
+            const targetKey = document.getElementById('modalIndexTarget').value;
+            const peg = dataPensiun.find(p => String(p.id ?? p.nip) === String(targetKey));
+            if(peg) {
                 if(confirm("Apakah Anda yakin ingin menghapus data usulan pensiun pegawai ini?")) {
-                    dataPensiun.splice(idx, 1);
-                    saveToLocalStorage();
+                    const query = peg.id !== undefined && peg.id !== null
+                        ? sb.from("pensiun").delete().eq("id", peg.id)
+                        : sb.from("pensiun").delete().eq("nip", peg.nip);
+
+                    const { error } = await query;
+                    if (error) {
+                        alert("Gagal menghapus data pensiun di Supabase: " + error.message);
+                        return;
+                    }
+
                     closeModal();
-                    populateFilterYears();
-                    filterData();
+                    await loadPensiunFromSupabase();
                 }
             }
         }
@@ -758,10 +842,10 @@
             const tahunVal = tahunFilter.value;
 
             const filtered = dataPensiun.filter(item => {
-                const matchSearch = item.nama.toLowerCase().includes(searchVal) || 
-                                    item.nip.toLowerCase().includes(searchVal);
+                const matchSearch = (item.nama || "").toLowerCase().includes(searchVal) || 
+                                    (item.nip || "").toLowerCase().includes(searchVal);
                 
-                const bupYear = item.tmt_bup.split('-')[2];
+                const bupYear = (item.tmt_bup || "").split('-')[2];
                 let matchTahun = (tahunVal === 'all') || (bupYear === tahunVal);
 
                 return matchSearch && matchTahun;
@@ -773,9 +857,8 @@
         searchInput.addEventListener('input', filterData);
         tahunFilter.addEventListener('change', filterData);
 
-        // Inisialisasi Pertama
-        populateFilterYears();
-        renderPensiun(dataPensiun);
+        // Inisialisasi Pertama dari Supabase
+        document.addEventListener('DOMContentLoaded', () => loadPensiunFromSupabase());
     </script>
 </body>
 </html>
