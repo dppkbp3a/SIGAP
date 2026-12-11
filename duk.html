@@ -24,10 +24,9 @@
                 margin: 10mm;
             }
 
-            /* Sembunyikan semua elemen UI, navbar atas, nama/NIP, avatar, tombol, modal, filter, statistik, dan kolom aksi */
+            /* Sembunyikan seluruh elemen halaman secara default saat cetak */
             aside,
             header,
-            header *,
             .no-print,
             #editModal,
             #addModal,
@@ -41,13 +40,12 @@
             #dataCount,
             #searchInput,
             #golonganFilter,
+            main > div:not(.bg-white),
+            .bg-white > div:not(.overflow-x-auto),
             form,
-            button {
-                display: none !important;
-            }
-
-            /* Sembunyikan semua elemen di dalam <main> KECUALI kop cetak (.print-header) dan tabel (#dukTable) */
-            main > *:not(.print-header):not(.bg-white) {
+            button,
+            input,
+            select {
                 display: none !important;
             }
 
@@ -66,15 +64,12 @@
                 padding: 0 !important;
             }
 
-            .flex, .flex-1, main, .overflow-x-auto, .overflow-hidden {
+            .flex, .flex-1, main, .bg-white, .overflow-x-auto, .overflow-hidden {
                 display: block !important;
                 height: auto !important;
                 overflow: visible !important;
                 padding: 0 !important;
                 margin: 0 !important;
-            }
-
-            .bg-white, .shadow-sm, .border, .rounded-xl {
                 border: none !important;
                 box-shadow: none !important;
                 background: transparent !important;
