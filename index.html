@@ -97,15 +97,8 @@
         const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYnBicXdsY3N2em5ueGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzUzNzMsImV4cCI6MjExMjU1MTM3M30.guwu-vfbRrcmwcAS2W68uGI4bhnccsrL2mepCgywrP8";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+        const PASSWORD_RESMI = "SigapDppkbp3a";
         let selectedRole = "admin";
-
-        // Jika sudah login sebelumnya, langsung arahkan ke dashboard
-        document.addEventListener("DOMContentLoaded", function () {
-            const existingRole = localStorage.getItem("userRole");
-            if (existingRole) {
-                window.location.href = "dashboard.html";
-            }
-        });
 
         function pilihRole(role) {
             selectedRole = role;
@@ -128,7 +121,7 @@
                 tabAdmin.className = "py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition cursor-pointer";
                 labelInput.textContent = "NIP Pegawai";
                 inputNip.placeholder = "Contoh: 198111102006042007";
-                hint.textContent = "Masukkan NIP yang terdaftar di DUK/KGB dan gunakan NIP sebagai password default.";
+                hint.textContent = "Masukkan NIP yang terdaftar di DUK/KGB dan gunakan password resmi SIGAP.";
             }
         }
 
@@ -154,7 +147,7 @@
             e.preventDefault();
             const rawInput = document.getElementById("loginNip").value.trim();
             const cleanNip = rawInput.replace(/\s+/g, "");
-            const password = document.getElementById("loginPassword").value.trim();
+            const password = document.getElementById("loginPassword").value;
             const btn = document.getElementById("btnLogin");
 
             document.getElementById("loginError").classList.add("hidden");
@@ -162,6 +155,11 @@
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Memverifikasi...</span>`;
 
             try {
+                if (password !== PASSWORD_RESMI) {
+                    showError("NIP/Username atau password tidak sesuai.");
+                    return;
+                }
+
                 // 1. Cek jika tabel users_sigap ada di Supabase
                 const { data: userRows, error: userErr } = await sb
                     .from("users_sigap")
@@ -170,8 +168,7 @@
                 if (!userErr && Array.isArray(userRows) && userRows.length > 0) {
                     const matchedUser = userRows.find(u => {
                         const uNip = String(u.nip || u.username || "").replace(/\s+/g, "");
-                        return (uNip === cleanNip || String(u.username || "").toLowerCase() === rawInput.toLowerCase())
-                            && String(u.password || "") === password;
+                        return uNip === cleanNip || String(u.username || "").toLowerCase() === rawInput.toLowerCase();
                     });
 
                     if (matchedUser) {
@@ -186,10 +183,9 @@
                 }
 
                 // 2. Akun Admin Utama DPPKBP3A
-               if (
+                if (
                     selectedRole === "admin" &&
-                    (rawInput.toLowerCase() === "admin" || cleanNip === "198111102006042007") &&
-                    password === "SigapDppkbp3a"
+                    (rawInput.toLowerCase() === "admin" || cleanNip === "198111102006042007")
                 ) {
                     localStorage.setItem("userRole", "admin");
                     localStorage.setItem("userNip", "198111102006042007");
@@ -211,21 +207,13 @@
                 );
 
                 if (pegawaiCocok) {
-                    const validPassword =
-                        password === cleanNip ||
-                        password === String(pegawaiCocok.nip || "").trim() ||
-                        password === "sigap2026" ||
-                        password === "123456";
-
-                    if (pegawaiCocok && password === "SigapDppkbp3a") {
                     const roleSimpan = selectedRole === "admin" && cleanNip === "198111102006042007" ? "admin" : "pegawai";
                     localStorage.setItem("userRole", roleSimpan);
                     localStorage.setItem("userNip", pegawaiCocok.nip);
                     localStorage.setItem("user_nip", pegawaiCocok.nip);
                     localStorage.setItem("user_nama", pegawaiCocok.nama);
                     window.location.href = "dashboard.html";
-                        return;
-                    }
+                    return;
                 }
 
                 showError("NIP/Username atau password tidak sesuai.");
