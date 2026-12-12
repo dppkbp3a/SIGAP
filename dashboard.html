@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
     </style>
@@ -112,7 +114,7 @@
             <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
                 <div>
                     <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Kenaikan Pangkat</span>
-                    <h3 class="text-2xl font-bold text-slate-800 mt-1">3</h3>
+                    <h3 class="text-2xl font-bold text-slate-800 mt-1" id="stat-kenaikan-pangkat">0</h3>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-arrow-trend-up"></i>
@@ -122,7 +124,7 @@
             <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
                 <div>
                     <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Penghargaan</span>
-                    <h3 class="text-2xl font-bold text-slate-800 mt-1">8</h3>
+                    <h3 class="text-2xl font-bold text-slate-800 mt-1" id="stat-penghargaan">11</h3>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-award"></i>
@@ -132,7 +134,7 @@
             <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
                 <div>
                     <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pensiun</span>
-                    <h3 class="text-2xl font-bold text-slate-800 mt-1">45</h3>
+                    <h3 class="text-2xl font-bold text-slate-800 mt-1" id="stat-pensiun">0</h3>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-user-slash"></i>
@@ -169,7 +171,11 @@
                         </tr>
                     </thead>
                     <tbody id="agenda-table-body" class="divide-y divide-slate-100 text-slate-700">
-                        <!-- Dimuat otomatis via JS -->
+                        <tr>
+                            <td colspan="5" class="p-6 text-center text-slate-400">
+                                <i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat data dari Supabase...
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -224,6 +230,10 @@
 
     <!-- LOGIKA JAVASCRIPT DASHBOARD -->
     <script>
+        const SUPABASE_URL = "https://mabpbqwlcsvznnxlpsmg.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYnBicXdsY3N2em5ueGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzUzNzMsImV4cCI6MjExMjU1MTM3M30.guwu-vfbRrcmwcAS2W68uGI4bhnccsrL2mepCgywrP8";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         const defaultAgenda = [
             {
                 id: 1,
@@ -245,8 +255,11 @@
             }
         ];
 
+        const fallbackPenghargaan2026Count = 11;
+        let showAllAgenda = false;
+        let cachedAgenda = [];
+
         document.addEventListener("DOMContentLoaded", function () {
-            // KEAMANAN: Cek apakah user sudah login atau belum
             const userRole = localStorage.getItem("userRole");
             if (!userRole) {
                 window.location.href = "index.html";
@@ -254,23 +267,128 @@
             }
 
             muatDataUser();
-            hitungTotalPegawai();
-            muatAgenda();
+            sinkronkanSemuaDataDashboard();
+            subscribeRealtimeDashboard();
         });
 
-        // Fungsi memperbarui total pegawai secara otomatis dari localStorage datapegawai
-        function hitungTotalPegawai() {
-            const savedPegawai = localStorage.getItem("sigap_pegawai_list");
-            if (savedPegawai) {
-                try {
-                    const parsedData = JSON.parse(savedPegawai);
-                    if (Array.isArray(parsedData)) {
-                        document.getElementById("stat-total-pegawai").textContent = parsedData.length;
-                    }
-                } catch (e) {
-                    console.error("Gagal memparsing data pegawai", e);
+        window.addEventListener("storage", function (e) {
+            if (!e.key || e.key.includes("pegawai") || e.key.includes("pensiun") || e.key.includes("penghargaan") || e.key.includes("agenda")) {
+                sinkronkanSemuaDataDashboard();
+            }
+        });
+
+        window.addEventListener("focus", function () {
+            sinkronkanSemuaDataDashboard();
+        });
+
+        async function safeSelect(tableName) {
+            try {
+                const { data, error } = await sb
+                    .from(tableName)
+                    .select("*")
+                    .order("id", { ascending: true });
+                if (error) return [];
+                return data || [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function sinkronkanLocalStorageKeSupabase(kgbRows, pensiunRows) {
+            if (kgbRows.length > 0) {
+                localStorage.setItem("sigap_pegawai_list", JSON.stringify(kgbRows));
+            } else {
+                const savedPegawai = localStorage.getItem("sigap_pegawai_list");
+                if (savedPegawai) {
+                    try {
+                        const parsed = JSON.parse(savedPegawai);
+                        if (Array.isArray(parsed) && parsed.length === 92) {
+                            localStorage.removeItem("sigap_pegawai_list");
+                        }
+                    } catch (e) {}
                 }
             }
+            if (pensiunRows.length > 0) {
+                localStorage.setItem("sigap_pensiun_list", JSON.stringify(pensiunRows));
+            }
+        }
+
+        async function sinkronkanSemuaDataDashboard() {
+            const [kgbRows, pegawaiRows, kpRows, laporanRows, penghargaanRows, pensiunRows] = await Promise.all([
+                safeSelect("kgb"),
+                safeSelect("datapegawai"),
+                safeSelect("kenaikan_pangkat"),
+                safeSelect("laporan_rekap"),
+                safeSelect("penghargaan"),
+                safeSelect("pensiun")
+            ]);
+
+            sinkronkanLocalStorageKeSupabase(kgbRows, pensiunRows);
+
+            // 1. Total Pegawai: utamakan data master pegawai/DUK/KGB (default 93 jika belum ada)
+            let totalPegawai = 93;
+            if (pegawaiRows.length > 0) {
+                totalPegawai = pegawaiRows.length;
+            } else if (kgbRows.length > 0) {
+                totalPegawai = kgbRows.length;
+            } else {
+                const savedPegawai = localStorage.getItem("sigap_pegawai_list");
+                if (savedPegawai) {
+                    try {
+                        const parsed = JSON.parse(savedPegawai);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            totalPegawai = parsed.length;
+                        }
+                    } catch (e) {}
+                }
+            }
+            document.getElementById("stat-total-pegawai").textContent = totalPegawai;
+
+            // 2. Kenaikan Pangkat
+            let totalKP = 0;
+            if (kpRows.length > 0) {
+                totalKP = kpRows.length;
+            } else {
+                totalKP = laporanRows.filter(r => r.kategori === "kp").length;
+            }
+            document.getElementById("stat-kenaikan-pangkat").textContent = totalKP;
+
+            // 3. Penghargaan (11 usulan tahun berjalan bila tabel penghargaan belum terisi)
+            let totalPenghargaan = fallbackPenghargaan2026Count;
+            if (penghargaanRows.length > 0) {
+                const tahun2026 = penghargaanRows.filter(r => String(r.tahun_usulan ?? r.tahun ?? "2026").includes("2026"));
+                totalPenghargaan = tahun2026.length > 0 ? tahun2026.length : penghargaanRows.length;
+            } else {
+                const kpOrPenghargaan = laporanRows.filter(r => r.kategori === "penghargaan" && String(r.tahun || "2026").includes("2026"));
+                if (kpOrPenghargaan.length > 0) {
+                    totalPenghargaan = kpOrPenghargaan.length;
+                }
+            }
+            document.getElementById("stat-penghargaan").textContent = totalPenghargaan;
+
+            // 4. Pensiun
+            document.getElementById("stat-pensiun").textContent = pensiunRows.length;
+
+            // 5. Agenda Kedinasan
+            await muatAgenda();
+        }
+
+        function subscribeRealtimeDashboard() {
+            if (!sb || typeof sb.channel !== "function") return;
+            const tables = ["agenda_kedinasan", "pensiun", "penghargaan", "kgb", "datapegawai", "kenaikan_pangkat", "laporan_rekap"];
+            const channel = sb.channel("sigap-dashboard-live");
+
+            tables.forEach((tbl) => {
+                channel.on(
+                    "postgres_changes",
+                    { event: "*", schema: "public", table: tbl },
+                    () => {
+                        sinkronkanSemuaDataDashboard();
+                    }
+                );
+            });
+
+            channel.subscribe();
         }
 
         function muatDataUser() {
@@ -316,18 +434,46 @@
             }
         }
 
-        function muatAgenda() {
-            let dataAgenda = JSON.parse(localStorage.getItem("sigap_agenda"));
-            if (!dataAgenda || dataAgenda.length === 0) {
-                dataAgenda = defaultAgenda;
-                localStorage.setItem("sigap_agenda", JSON.stringify(dataAgenda));
+        async function muatAgenda() {
+            let dataAgenda = [];
+            try {
+                const { data, error } = await sb
+                    .from("agenda_kedinasan")
+                    .select("*")
+                    .order("id", { ascending: false });
+
+                if (!error && Array.isArray(data)) {
+                    if (data.length === 0) {
+                        const { data: seeded } = await sb
+                            .from("agenda_kedinasan")
+                            .insert(defaultAgenda)
+                            .select("*");
+                        dataAgenda = seeded && seeded.length > 0 ? seeded : defaultAgenda;
+                    } else {
+                        dataAgenda = data;
+                    }
+                } else {
+                    dataAgenda = JSON.parse(localStorage.getItem("sigap_agenda")) || defaultAgenda;
+                }
+            } catch (e) {
+                dataAgenda = JSON.parse(localStorage.getItem("sigap_agenda")) || defaultAgenda;
             }
+
+            cachedAgenda = dataAgenda;
+            localStorage.setItem("sigap_agenda", JSON.stringify(dataAgenda));
 
             const role = localStorage.getItem("userRole") || "pegawai";
             const tbody = document.getElementById("agenda-table-body");
             tbody.innerHTML = "";
 
-            dataAgenda.forEach((item) => {
+            const rowsToRender = showAllAgenda ? dataAgenda : dataAgenda.slice(0, 5);
+
+            if (rowsToRender.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada agenda kedinasan.</td></tr>`;
+                return;
+            }
+
+            rowsToRender.forEach((item) => {
                 let statusBadge = "";
                 if (item.status === "Berlangsung") {
                     statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Berlangsung</span>`;
@@ -377,48 +523,48 @@
             document.getElementById("formAgenda").reset();
         }
 
-        function simpanAgenda(e) {
+        async function simpanAgenda(e) {
             e.preventDefault();
             const agendaBaru = {
-                id: Date.now(),
-                waktu: document.getElementById("agenda-waktu").value,
-                tanggal: document.getElementById("agenda-tanggal").value,
-                kegiatan: document.getElementById("agenda-kegiatan").value,
-                tempat: document.getElementById("agenda-tempat").value,
-                bidang: document.getElementById("agenda-bidang").value,
+                waktu: document.getElementById("agenda-waktu").value.trim(),
+                tanggal: document.getElementById("agenda-tanggal").value.trim(),
+                kegiatan: document.getElementById("agenda-kegiatan").value.trim(),
+                tempat: document.getElementById("agenda-tempat").value.trim(),
+                bidang: document.getElementById("agenda-bidang").value.trim(),
                 status: document.getElementById("agenda-status").value
             };
 
-            let dataAgenda = JSON.parse(localStorage.getItem("sigap_agenda")) || defaultAgenda;
-            dataAgenda.unshift(agendaBaru);
-            localStorage.setItem("sigap_agenda", JSON.stringify(dataAgenda));
+            const { error } = await sb.from("agenda_kedinasan").insert([agendaBaru]);
+            if (error) {
+                alert("Gagal menyimpan agenda ke Supabase: " + error.message);
+                return;
+            }
 
             tutupModalAgenda();
-            muatAgenda();
+            await muatAgenda();
         }
 
-        function hapusAgenda(id) {
+        async function hapusAgenda(id) {
             if (confirm("Apakah Anda yakin ingin menghapus agenda ini?")) {
-                let dataAgenda = JSON.parse(localStorage.getItem("sigap_agenda")) || [];
-                dataAgenda = dataAgenda.filter(item => item.id !== id);
-                localStorage.setItem("sigap_agenda", JSON.stringify(dataAgenda));
-                muatAgenda();
+                const { error } = await sb.from("agenda_kedinasan").delete().eq("id", id);
+                if (error) {
+                    alert("Gagal menghapus agenda di Supabase: " + error.message);
+                    return;
+                }
+                await muatAgenda();
             }
         }
 
         function lihatSemuaAgenda() {
-            alert("Menampilkan seluruh agenda kedinasan tersimpan.");
+            showAllAgenda = !showAllAgenda;
             muatAgenda();
         }
 
         function logout() {
-            // Hapus semua data sesi login
             localStorage.removeItem("userRole");
             localStorage.removeItem("userNip");
             localStorage.removeItem("user_nip");
             localStorage.removeItem("user_nama");
-            
-            // Arahkan kembali ke halaman index.html tanpa error
             window.location.href = "index.html";
         }
     </script>
