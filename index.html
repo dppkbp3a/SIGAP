@@ -186,10 +186,10 @@
                 }
 
                 // 2. Akun Admin Utama DPPKBP3A
-                if (
+               if (
                     selectedRole === "admin" &&
                     (rawInput.toLowerCase() === "admin" || cleanNip === "198111102006042007") &&
-                    (password === "admin123" || password === "198111102006042007")
+                    password === "SigapDppkbp3a"
                 ) {
                     localStorage.setItem("userRole", "admin");
                     localStorage.setItem("userNip", "198111102006042007");
@@ -217,13 +217,13 @@
                         password === "sigap2026" ||
                         password === "123456";
 
-                    if (validPassword) {
-                        const roleSimpan = selectedRole === "admin" && cleanNip === "198111102006042007" ? "admin" : "pegawai";
-                        localStorage.setItem("userRole", roleSimpan);
-                        localStorage.setItem("userNip", pegawaiCocok.nip);
-                        localStorage.setItem("user_nip", pegawaiCocok.nip);
-                        localStorage.setItem("user_nama", pegawaiCocok.nama);
-                        window.location.href = "dashboard.html";
+                    if (pegawaiCocok && password === "SigapDppkbp3a") {
+                    const roleSimpan = selectedRole === "admin" && cleanNip === "198111102006042007" ? "admin" : "pegawai";
+                    localStorage.setItem("userRole", roleSimpan);
+                    localStorage.setItem("userNip", pegawaiCocok.nip);
+                    localStorage.setItem("user_nip", pegawaiCocok.nip);
+                    localStorage.setItem("user_nama", pegawaiCocok.nama);
+                    window.location.href = "dashboard.html";
                         return;
                     }
                 }
